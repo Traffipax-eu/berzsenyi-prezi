@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Adatokból üzlet – Orbán Aladár</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+        },
+      },
+    },
+  };
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  html, body { height: 100%; }
+  body { background: #020617; overflow: hidden; }
+  .grad-text {
+    background: linear-gradient(90deg, #60a5fa, #a855f7 50%, #2dd4bf);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .glass {
+    background: rgba(15, 23, 42, 0.62);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    backdrop-filter: blur(12px);
+  }
+  .glow-purple { box-shadow: 0 0 40px -10px rgba(168,85,247,.55); }
+  .glow-teal { box-shadow: 0 0 40px -10px rgba(45,212,191,.55); }
+  .glow-blue { box-shadow: 0 0 40px -10px rgba(59,130,246,.55); }
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(148,163,184,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+  .blob { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: .32; animation: float 18s ease-in-out infinite; }
+  @keyframes float {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(50px,-30px) scale(1.08); }
+    66% { transform: translate(-30px,40px) scale(.96); }
+  }
+  .slide {
+    position: absolute; inset: 0;
+    opacity: 0; pointer-events: none;
+    transform: translateX(48px) scale(.985);
+    transition: opacity .55s ease, transform .55s cubic-bezier(.2,.8,.2,1);
+    overflow-y: auto; overflow-x: hidden;
+  }
+  .slide.past { transform: translateX(-48px) scale(.985); }
+  .slide.active { opacity: 1; pointer-events: auto; transform: none; }
+  .slide::-webkit-scrollbar { width: 6px; }
+  .slide::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .anim { opacity: 0; }
+  .slide.active .anim { animation: rise .65s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .flip { perspective: 1200px; cursor: pointer; }
+  .flip-inner { position: relative; width: 100%; height: 100%; transition: transform .75s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
+  .flip.flipped .flip-inner { transform: rotateY(180deg); }
+  .story { perspective: 1200px; cursor: pointer; }
+  .story-inner { position: relative; width: 100%; height: 100%; transition: transform .7s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
+  .story.flipped .story-inner { transform: rotateY(180deg); }
+  .story-face, .story-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .story-back { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face.back { transform: rotateY(180deg); }
+  .reveal-box { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .75s ease, opacity .5s ease, transform .5s ease; transform: translateY(12px); }
+  .reveal-box.open { max-height: 1000px; opacity: 1; transform: none; }
+  .bar-fill { width: 0; transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
+  .pulse-ring { animation: pulse-ring 2s infinite; }
+  @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(168,85,247,.55); } 100% { box-shadow: 0 0 0 16px rgba(168,85,247,0); } }
+  .tab-btn[aria-selected="true"] {
+    background: linear-gradient(90deg, rgba(59,130,246,.25), rgba(168,85,247,.25));
+    color: #fff; border-color: rgba(168,85,247,.55);
+  }
+  .bullet li { display: flex; gap: .55rem; align-items: flex-start; }
+  .bullet li::before { content: ""; width: 6px; height: 6px; border-radius: 999px; margin-top: .45rem; flex-shrink: 0; background: currentColor; opacity: .7; }
+
+  /* Role pipeline */
+  .pipe-step { opacity: .28; transform: scale(.96); transition: all .55s ease; }
+  .pipe-step.on { opacity: 1; transform: none; }
+  .pipe-step .viz { min-height: 110px; }
+  .drop { width: 10px; height: 10px; border-radius: 3px; position: absolute; animation: dropMove 1.6s linear infinite; }
+  @keyframes dropMove {
+    0% { left: 4%; opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { left: 92%; opacity: 0; }
+  }
+  .chart-bar { height: 0; transition: height .8s cubic-bezier(.2,.8,.2,1); }
+  .pipe-step.on .chart-bar { height: var(--h); }
+
+  /* Branch map */
+  .branch-map { position: relative; height: min(58vh, 520px); width: 100%; }
+  .gigo-island { position: absolute; max-width: 148px; border-radius: 14px; padding: 8px 10px; font-size: 12px; line-height: 1.25; border: 1px solid; transition: all .8s cubic-bezier(.2,.8,.2,1); }
+  .gigo-island.chaos { background: rgba(127,29,29,.4); border-color: rgba(248,113,113,.5); color: #fecaca; animation: flicker 2.2s ease-in-out infinite; }
+  .gigo-island.clean { background: rgba(15,118,110,.28); border-color: rgba(45,212,191,.55); color: #ccfbf1; animation: none; }
+  @keyframes flicker { 0%,100% { opacity: 1; } 45% { opacity: .65; } }
+  .branch-center {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    z-index: 2;
+  }
+  .branch-node {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%,-50%) translate(var(--x), var(--y));
+    white-space: nowrap;
+  }
+  .branch-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* ATM map pins */
+  .atm-card.selected { border-color: rgba(45,212,191,.7); box-shadow: 0 0 30px -8px rgba(45,212,191,.5); }
+  .atm-card.wrong { border-color: rgba(244,63,94,.6); opacity: .55; }
+  .atm-card.right { border-color: rgba(45,212,191,.8); background: rgba(13,148,136,.18); }
+
+  /* Data flow simple */
+  .flow-box { transition: all .7s ease; }
+  .flow-arrow { transition: opacity .5s ease, transform .5s ease; }
+
+  .grad-text{background-image:linear-gradient(90deg,#60a5fa,#a855f7,#2dd4bf,#60a5fa);background-size:200% auto;animation:gshift 7s linear infinite}
+  @keyframes gshift{to{background-position:200% center}}
+  .slide{filter:blur(6px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1),filter .55s ease}
+  .slide.active{filter:none}
+  .glass:hover,.tcard:hover{background-image:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(168,85,247,.16),transparent 60%)}
+  .tcard{position:relative;overflow:hidden;border-radius:1rem;padding:1.15rem;min-height:9.4rem;background:rgba(15,23,42,.62);border:1px solid rgba(148,163,184,.15);backdrop-filter:blur(12px);transition:transform .3s,border-color .3s,box-shadow .3s}
+  .tcard::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+  .tcard:hover{transform:translateY(-5px);border-color:var(--c);box-shadow:0 14px 40px -16px var(--c)}
+  .tab-panel{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+  .tab-panel > .tcard{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+  .tab-panel > .tcard:nth-child(2){animation-delay:.07s}.tab-panel > .tcard:nth-child(3){animation-delay:.14s}
+  .tab-panel > .tcard:nth-child(4){animation-delay:.21s}.tab-panel > .tcard:nth-child(5){animation-delay:.28s}.tab-panel > .tcard:nth-child(6){animation-delay:.35s}
+  .tl-line{transform:scaleX(0);transform-origin:left;transition:transform 1.8s cubic-bezier(.2,.8,.2,1) .4s}
+  .slide.active .tl-line{transform:none}
+  .tl-dot{animation:pulse-ring 2.4s infinite}
+  .sbar{width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+
+  .cv[data-s=chaos] .v-clean,.cv[data-s=clean] .v-chaos{display:none}
+  .src{border-radius:1rem;padding:.8rem 1rem;border:1px solid;transition:all .7s cubic-bezier(.2,.8,.2,1)}
+  .cv[data-s=chaos] .src{background:rgba(127,29,29,.28);border-color:rgba(248,113,113,.5);border-style:dashed;color:#fca5a5}
+  .cv[data-s=chaos] .src:nth-child(1){transform:rotate(-2deg) translateX(-8px)}.cv[data-s=chaos] .src:nth-child(2){transform:rotate(2deg) translateX(14px)}
+  .cv[data-s=chaos] .src:nth-child(3){transform:rotate(-1.5deg) translateX(2px)}.cv[data-s=chaos] .src:nth-child(4){transform:rotate(2.5deg) translateX(-10px)}
+  .cv[data-s=clean] .src{background:rgba(15,118,110,.22);border-color:rgba(45,212,191,.55);color:#5eead4}
+  .cv-prof,.cv-out{border-radius:1.5rem;padding:1.25rem;border:1px solid;transition:all .7s}
+  .cv[data-s=chaos] .cv-prof{border-color:rgba(148,163,184,.25);border-style:dashed;background:rgba(15,23,42,.5)}
+  .cv[data-s=clean] .cv-prof{border-color:rgba(45,212,191,.6);background:rgba(13,148,136,.14);box-shadow:0 0 50px -12px rgba(45,212,191,.5)}
+  .cv[data-s=clean] .row .v-clean{animation:rise .5s both;animation-delay:calc(var(--i)*.14s + .25s)}
+  .cv-link{height:3px;width:3.5rem;border-radius:9px;transition:all .7s}
+  .cv[data-s=chaos] .cv-link{background:repeating-linear-gradient(90deg,#f87171 0 6px,transparent 6px 12px);opacity:.5}
+  .cv[data-s=clean] .cv-link{background:linear-gradient(90deg,#2dd4bf,#60a5fa);box-shadow:0 0 14px #2dd4bf}
+  .cv[data-s=chaos] .cv-out{border-color:rgba(244,114,182,.45);background:rgba(244,114,182,.08)}
+  .cv[data-s=clean] .cv-out{border-color:rgba(45,212,191,.5);background:rgba(45,212,191,.08)}
+  .flow-btn{padding:.5rem 1rem;border-radius:.6rem;font-size:.875rem;font-weight:600;color:#94a3b8;transition:all .3s}
+  .flow-btn.on{color:#fff;background:linear-gradient(90deg,rgba(59,130,246,.35),rgba(168,85,247,.35))}
+  .fi{opacity:0}.slide.active .fi{animation:fadeIn .6s both var(--d,0s)}@keyframes fadeIn{to{opacity:1}}
+  .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}.slide.active .draw{animation:drawL 2s ease forwards;animation-delay:var(--delay,.2s)}@keyframes drawL{to{stroke-dashoffset:0}}
+  .sx{transform-box:fill-box;transform-origin:left;transform:scaleX(0)}.slide.active .sx{animation:sxg 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}@keyframes sxg{to{transform:scaleX(1)}}
+  .gauge{stroke-dasharray:251;stroke-dashoffset:251}.slide.active .gauge{animation:gg 1.8s 1.8s cubic-bezier(.2,.8,.2,1) forwards}@keyframes gg{to{stroke-dashoffset:70}}
+  .cd{aspect-ratio:1;border-radius:50%;background:#1e293b}
+  .slide.active .cd.r{animation:toPink .5s .6s both}.slide.active .cd.s{animation:toPink .5s .6s both,toTeal .5s var(--t) forwards}
+  @keyframes toPink{to{background:#f472b6;box-shadow:0 0 10px #f472b6}}@keyframes toTeal{to{background:#2dd4bf;box-shadow:0 0 12px #2dd4bf}}
+  .gbar{transform-origin:bottom;animation:growY .8s cubic-bezier(.2,.8,.2,1) both}@keyframes growY{from{transform:scaleY(0)}}
+
+  .branch-map{height:max(520px,min(70vh,640px))}
+  .bn{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;opacity:0;z-index:2}
+  .bnh{display:flex;align-items:center;gap:.4rem;padding:.4rem .8rem;border-radius:999px;border:1.5px solid;font-size:.8rem;font-weight:700;color:#fff;backdrop-filter:blur(8px)}
+  .bnl{padding:.32rem .7rem;border-radius:999px;font-size:.75rem;color:#e2e8f0;background:rgba(15,23,42,.75);border:1px solid;backdrop-filter:blur(8px)}
+  .slide.active .bn{animation:popIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+  @keyframes popIn{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  .slide.active .barrow{animation:drawL .9s ease forwards;animation-delay:var(--d)}
+
+  .branch-map{position:relative;width:100%;height:auto}
+  .bstage{position:absolute;left:0;top:0;width:1000px;height:540px;transform-origin:0 0}
+  .slide.active .bn,.slide.active .barrow{animation:none}
+  .branch-map.go .bn{animation:popIn .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+  .branch-map.go .barrow{animation:drawL .7s ease forwards;animation-delay:var(--d)}
+  .bhead{opacity:0}.branch-map.go .bhead{animation:fadeIn .3s both;animation-delay:var(--d)}
+
+  html{font-size:clamp(16px,min(calc(100vw / 90),calc(100vh / 53)),40px)}
+  .max-w-7xl{max-width:min(96rem,100%)!important}
+  .max-w-5xl{max-width:min(80rem,100%)!important}
+  .text-xs{font-size:.875rem!important;line-height:1.25rem!important}
+  .text-sm{font-size:1rem!important;line-height:1.5rem!important}
+  .text-\[10px\]{font-size:.75rem!important}
+
+  .gfill{transition:height .9s cubic-bezier(.2,.8,.2,1),background .5s}
+  .atmc{position:relative}
+  .atmc.hit{animation:shake .5s;border-color:#f472b6}
+  @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  .pick{transition:all .25s}.pick.on{background:linear-gradient(90deg,#2563eb,#9333ea);border-color:transparent;color:#fff;box-shadow:0 0 20px -4px #7c3aed}
+  .floatb{position:absolute;left:50%;top:40%;font-weight:800;color:#f472b6;font-size:1.25rem;animation:floatUp 1.3s ease forwards;pointer-events:none}
+  @keyframes floatUp{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-60px)}}
+
+  .os-card{border-radius:1rem;padding:.7rem .85rem;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.18);backdrop-filter:blur(10px);transition:opacity .3s}
+  .os-card.off{opacity:.4}
+  .os-time{padding:.9rem .5rem;border-radius:1rem;font-family:"Space Grotesk",Inter,sans-serif;font-size:1.45rem;font-weight:700;color:#cbd5e1;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.25);transition:all .25s}
+  .os-time.on{color:#fff;border-color:#a855f7;background:linear-gradient(90deg,rgba(59,130,246,.4),rgba(168,85,247,.45));box-shadow:0 0 28px -8px #a855f7}
+  .os-range{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:9px;background:linear-gradient(90deg,#3b82f6,#a855f7,#f472b6);outline:none}
+  .os-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 16px #a855f7;cursor:pointer}
+  .os-range::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 16px #a855f7}
+  .os-halo{transform-box:fill-box;transform-origin:center;transition:transform .7s cubic-bezier(.2,.8,.2,1),fill .5s}
+  .os-ping{transform-box:fill-box;transform-origin:center;animation:osping 2.4s ease-out infinite}
+  @keyframes osping{from{transform:scale(1);opacity:.8}to{transform:scale(1.9);opacity:0}}
+  .os-sweep{transform-origin:380px 235px;animation:ossweep 6s linear infinite}
+  @keyframes ossweep{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body class="font-sans text-slate-200 antialiased">
+
+<div class="fixed inset-0 overflow-hidden pointer-events-none">
+  <div class="blob w-[32.5rem] h-[32.5rem] bg-blue-600 -top-40 -left-32"></div>
+  <div class="blob w-[30rem] h-[30rem] bg-purple-600 top-1/3 -right-40" style="animation-delay:-6s"></div>
+  <div class="blob w-[26.25rem] h-[26.25rem] bg-teal-500 -bottom-40 left-1/3" style="animation-delay:-12s"></div>
+  <div class="absolute inset-0 bg-grid"></div>
+  <canvas id="fx" class="absolute inset-0 w-full h-full"></canvas>
+</div>
+
+<main id="deck" class="relative h-full w-full">
+
+<!-- 1 CÍMLAP -->
+<section class="slide" data-title="Címlap">
+  <div class="min-h-full flex flex-col items-center justify-center text-center px-6 py-16">
+    <p class="anim uppercase tracking-[.28em] text-sm text-teal-300 mb-5" style="--d:.05s">Adatokból üzlet</p>
+    <h1 class="anim font-display font-bold leading-[1.05] text-4xl md:text-6xl lg:text-7xl max-w-5xl" style="--d:.12s">
+      Beszéltél a cipőről.<br/>
+      <span class="grad-text">10 perc múlva ott a reklám.</span><br/>
+      Ki hallgatózott?
+    </h1>
+    <div class="anim mt-12" style="--d:.4s">
+      <div class="font-display text-3xl font-semibold text-white">Orbán Aladár</div>
+    </div>
+    <div class="anim mt-10 flex flex-wrap items-center justify-center gap-2 md:gap-3" style="--d:.55s">
+      <span class="glass rounded-xl px-4 py-2.5 text-sm md:text-base">Líceum, Sopron</span>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+      <span class="glass rounded-xl px-4 py-2.5 text-sm md:text-base">Corvinus / WU Bécs</span>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+      <span class="glass rounded-xl px-4 py-2.5 text-sm md:text-base">PwC Hollandia</span>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+      <span class="glass rounded-xl px-4 py-2.5 text-sm md:text-base">Bosch</span>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+      <span class="rounded-xl px-4 py-2.5 text-sm md:text-base bg-gradient-to-r from-pink-600/40 to-purple-600/40 border border-pink-400/50 text-white glow-purple">Magyar Telekom</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 ICEBREAKER -->
+<section class="slide" data-title="Lehallgat a telefonod?">
+  <div class="min-h-full flex flex-col items-center justify-center text-center px-6 py-14 max-w-6xl mx-auto">
+    <div class="anim relative mb-6" style="--d:.05s">
+      <div class="w-24 h-24 rounded-3xl glass flex items-center justify-center pulse-ring">
+        <i data-lucide="smartphone" class="w-12 h-12 text-purple-300"></i>
+      </div>
+      <div class="absolute -top-2 -right-2 w-9 h-9 rounded-full bg-pink-500 flex items-center justify-center">
+        <i data-lucide="mic" class="w-5 h-5 text-white"></i>
+      </div>
+    </div>
+    <p class="anim uppercase tracking-[.28em] text-sm text-teal-300 mb-3" style="--d:.1s">Gyors kérdés</p>
+    <h2 class="anim font-display font-bold text-3xl md:text-5xl leading-tight" style="--d:.2s">
+      Tényleg <span class="grad-text">lehallgat</span> a telefonod,<br class="hidden md:block" />
+      ha 10 perc múlva feldobja a <span class="text-pink-400">cipőreklámot</span>?
+    </h2>
+    <button id="revealBtn" class="anim mt-8 inline-flex items-center gap-3 px-7 py-3.5 rounded-2xl font-semibold text-white bg-gradient-to-r from-blue-600 via-purple-600 to-teal-500 hover:scale-105 transition glow-purple" style="--d:.35s">
+      <i data-lucide="eye" class="w-5 h-5"></i> Válasz felfedése
+    </button>
+    <div id="revealBox" class="reveal-box w-full">
+      <div class="mt-8 grid md:grid-cols-[1fr_auto_1.7fr] gap-5 items-stretch text-left">
+        <div class="glass rounded-2xl p-6 flex flex-col justify-center">
+          <div class="w-14 h-14 rounded-2xl bg-pink-500/20 flex items-center justify-center mb-4"><i data-lucide="mic-off" class="w-7 h-7 text-pink-400"></i></div>
+          <h3 class="font-display text-2xl font-bold text-white">Nem a mikrofon.</h3>
+          <p class="text-slate-400 mt-2">Egész nap hallgatózni drága lenne, lemerítené a telefont, és nem is szabad. Nincs is rá szükség.</p>
+        </div>
+        <div class="hidden md:flex items-center"><i data-lucide="arrow-right" class="w-8 h-8 text-slate-500"></i></div>
+        <div class="glass rounded-2xl p-6 glow-teal border-teal-400/30">
+          <h3 class="font-display text-2xl font-bold text-white mb-4">Hanem három dolog, amit lát.</h3>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-slate-900/70 p-3">
+              <i data-lucide="map-pin" class="w-5 h-5 text-blue-400 mb-2"></i>
+              <b class="text-white text-sm block">Hely + társaság</b>
+              <p class="text-slate-400 text-xs mt-1">30 perc a cipőboltban a haveroddal. A telefonok Bluetoothon „egymás mellett” voltak – ő már 3 sneaker-videót nézett.</p>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 p-3">
+              <i data-lucide="timer" class="w-5 h-5 text-purple-400 mb-2"></i>
+              <b class="text-white text-sm block">Apró mozdulat</b>
+              <p class="text-slate-400 text-xs mt-1">Másfél másodpercre megálltál egy videónál. Kétszer visszatekerted, hanggal. Este fél tizenegykor – amikor szoktál vásárolni.</p>
+            </div>
+            <div class="rounded-xl bg-slate-900/70 p-3">
+              <i data-lucide="users" class="w-5 h-5 text-teal-400 mb-2"></i>
+              <b class="text-white text-sm block">+ 40 000 hasonlók</b>
+              <p class="text-slate-400 text-xs mt-1">A hozzád hasonló 16–18 évesek ezt vették. Az app nem hallgat, hanem összehasonlít. Ez matek, és pontosabb, mint a mikrofon lenne.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 LÍCEUM -->
+<section class="slide" data-title="A Líceumi évek">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-10 py-12 max-w-7xl mx-auto w-full">
+    <div class="grid lg:grid-cols-[1fr_1.35fr] gap-8 items-start">
+      <div>
+        <p class="anim uppercase tracking-[.28em] text-sm text-blue-400 mb-2" style="--d:.05s">I. fejezet · Az én utam</p>
+        <h2 class="anim font-display font-bold text-4xl md:text-5xl" style="--d:.1s">A <span class="grad-text">Líceumi</span> évek</h2>
+        <p class="anim mt-3 text-slate-300" style="--d:.15s">2009–2016 · Berzsenyi, Sopron</p>
+        <div class="anim mt-5 relative rounded-3xl overflow-hidden h-[min(62vh,520px)]" style="--d:.25s">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/A_D_1894%2C_Sz%C3%A9chenyiplatz_11%2C_2025_Sopron.jpg/1280px-A_D_1894%2C_Sz%C3%A9chenyiplatz_11%2C_2025_Sopron.jpg"
+            alt="Berzsenyi Dániel Evangélikus Líceum, Sopron"
+            class="w-full h-full object-cover"
+            onerror="this.style.display='none'"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-3 left-4 text-sm text-white/90">Széchenyi tér 11 · a Líceum</div>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div class="anim glass rounded-2xl p-4 hover:-translate-y-1 transition" style="--d:.25s">
+          <i data-lucide="languages" class="w-6 h-6 text-blue-400 mb-2"></i>
+          <h3 class="font-display text-lg font-semibold text-white">Angol fakt</h3>
+          <ul class="bullet mt-2 space-y-1.5 text-sm text-slate-300">
+            <li>Ma már nem extra: enélkül nehéz</li>
+            <li>Ezen megy a meeting, a mail, a riport</li>
+            <li>Ezzel mentem Bécsbe és Hollandiába</li>
+          </ul>
+        </div>
+        <div class="anim glass rounded-2xl p-4 hover:-translate-y-1 transition" style="--d:.32s">
+          <i data-lucide="landmark" class="w-6 h-6 text-purple-400 mb-2"></i>
+          <h3 class="font-display text-lg font-semibold text-white">Töri fakt</h3>
+          <ul class="bullet mt-2 space-y-1.5 text-sm text-slate-300">
+            <li>Én ezt választottam</li>
+            <li>Közgázon a tananyagot alig használtam</li>
+            <li>A gondolkodás megmaradt, a dátumok nem</li>
+          </ul>
+        </div>
+        <div class="anim glass rounded-2xl p-4 hover:-translate-y-1 transition" style="--d:.4s">
+          <i data-lucide="sigma" class="w-6 h-6 text-teal-400 mb-2"></i>
+          <h3 class="font-display text-lg font-semibold text-white">Matek fakt – ha az lettem volna</h3>
+          <ul class="bullet mt-2 space-y-1.5 text-sm text-slate-300">
+            <li>Az első két félév simábban ment volna</li>
+            <li>Infóra és gazdinfóra szinte kötelező</li>
+            <li>A statisztika később a munkám lett</li>
+          </ul>
+        </div>
+        <div class="anim glass rounded-2xl p-4 hover:-translate-y-1 transition" style="--d:.48s">
+          <i data-lucide="route" class="w-6 h-6 text-pink-400 mb-2"></i>
+          <h3 class="font-display text-lg font-semibold text-white">Én: töri–angol → Corvinus</h3>
+          <ul class="bullet mt-2 space-y-1.5 text-sm text-slate-300">
+            <li>A matek az elején nehéz volt</li>
+            <li>A tanár azt mondta: ne is kezdjük el</li>
+            <li>Volt felzárkóztató, a feladattal ment</li>
+          </ul>
+        </div>
+        <div class="anim glass rounded-2xl p-4 hover:-translate-y-1 transition" style="--d:.55s">
+          <i data-lucide="award" class="w-6 h-6 text-yellow-300 mb-2"></i>
+          <h3 class="font-display text-lg font-semibold text-white">3 emelt = +150 pont?</h3>
+          <ul class="bullet mt-2 space-y-1.5 text-sm text-slate-300">
+            <li>Én komolyan ezt hittem</li>
+            <li>A felvételi nem így számol</li>
+            <li>Nézzétek meg előre a szabályt</li>
+          </ul>
+        </div>
+        <div class="anim glass rounded-2xl p-4 hover:-translate-y-1 transition" style="--d:.62s">
+          <i data-lucide="users" class="w-6 h-6 text-cyan-300 mb-2"></i>
+          <h3 class="font-display text-lg font-semibold text-white">Csendesnapok & barátok</h3>
+          <ul class="bullet mt-2 space-y-1.5 text-sm text-slate-300">
+            <li>A mai napig tartjuk a kapcsolatot</li>
+            <li>Egymáson keresztül jön a munka is</li>
+            <li>Ez a valódi kapcsolat, nem a LinkedIn</li>
+          </ul>
+        </div>
+        <div class="anim sm:col-span-2 rounded-2xl p-4 bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-teal-500/20 border border-purple-400/40" style="--d:.7s">
+          <div class="flex items-center gap-2 mb-1"><i data-lucide="globe" class="w-5 h-5 text-teal-300"></i><h3 class="font-display text-lg font-semibold text-white">Második idegen nyelv</h3></div>
+          <ul class="bullet mt-2 space-y-1.5 text-sm text-slate-300 md:columns-2">
+            <li>Az angol ma már alap, nem extra</li>
+            <li>A második nyelv viszont nagy előny</li>
+            <li>Sok állásnál ez dönt kettőtök között</li>
+            <li>Itthon is kell a német, a francia, a spanyol</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 EGYETEM -->
+<section class="slide" data-title="Egyetemi út">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <p class="anim uppercase tracking-[.28em] text-sm text-purple-400 mb-2" style="--d:.05s">02 · Egyetem</p>
+    <div class="anim flex flex-wrap items-end justify-between gap-4" style="--d:.1s">
+      <div>
+        <h2 class="font-display font-bold text-4xl md:text-5xl">Corvinus · <span class="grad-text">nemzetközi gazdálkodás</span></h2>
+        <div class="mt-3 flex flex-wrap gap-2 text-sm">
+          <span class="glass rounded-full px-3 py-1">Corvinus</span>
+          <span class="glass rounded-full px-3 py-1">WU Bécs</span>
+          <span class="glass rounded-full px-3 py-1">később ELTE MBA</span>
+        </div>
+      </div>
+      <div class="relative w-44 h-28 rounded-2xl overflow-hidden hidden md:block">
+        <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=600&q=70" alt="" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'"/>
+      </div>
+    </div>
+
+    <div class="anim mt-5 flex flex-wrap gap-2" id="uniTabs" style="--d:.25s">
+      <button role="tab" aria-selected="true" data-tab="t1" class="tab-btn px-4 py-2 rounded-xl border border-slate-700 text-sm">Mit tanulsz?</button>
+      <button role="tab" aria-selected="false" data-tab="t2" class="tab-btn px-4 py-2 rounded-xl border border-slate-700 text-sm">Koli & barátok</button>
+      <button role="tab" aria-selected="false" data-tab="t3" class="tab-btn px-4 py-2 rounded-xl border border-slate-700 text-sm">Karrierindítás</button>
+    </div>
+
+    <div class="anim mt-5 min-h-[18.75rem]" style="--d:.3s">
+      <div data-panel="t1" class="tab-panel grid sm:grid-cols-2 lg:grid-cols-3 gap-4"><div class="tcard" style="--c:#60a5fa"><i data-lucide="sigma" class="w-6 h-6 mb-2" style="color:#60a5fa"></i><b class="text-white text-lg block">Közgáz & módszertan</b><ul class="bullet mt-2 space-y-1 text-sm text-slate-300"><li>Mikro / makro</li><li>Statisztika, üzleti analitika</li><li>Pénzügy, számvitel</li></ul></div><div class="tcard" style="--c:#c084fc"><i data-lucide="briefcase" class="w-6 h-6 mb-2" style="color:#c084fc"></i><b class="text-white text-lg block">Üzleti alapok</b><ul class="bullet mt-2 space-y-1 text-sm text-slate-300"><li>Vállalati gazdaságtan</li><li>Marketing</li><li>Menedzsment & szervezet</li></ul></div><div class="tcard" style="--c:#2dd4bf"><i data-lucide="globe" class="w-6 h-6 mb-2" style="color:#2dd4bf"></i><b class="text-white text-lg block">Nemzetközi rész</b><ul class="bullet mt-2 space-y-1 text-sm text-slate-300"><li>Nemzetközi kereskedelem</li><li>Interkulturális menedzsment</li><li>EU / világgazdaság</li></ul></div><div class="tcard" style="--c:#f472b6"><i data-lucide="git-branch" class="w-6 h-6 mb-2" style="color:#f472b6"></i><b class="text-white text-lg block">Később választhatsz</b><ul class="bullet mt-2 space-y-1 text-sm text-slate-300"><li>Ellátási lánc</li><li>Nemzetközi marketing</li><li>Saját vállalkozás</li></ul></div><div class="tcard" style="--c:#fde047"><i data-lucide="trending-up" class="w-6 h-6 mb-2" style="color:#fde047"></i><b class="text-white text-lg block">Ami nálam megmaradt</b><ul class="bullet mt-2 space-y-1 text-sm text-slate-300"><li>A statisztikából lett a munkám</li><li>Az angol tárgyak vittek külföldre</li></ul></div><div class="tcard" style="--c:#4ade80"><i data-lucide="compass" class="w-6 h-6 mb-2" style="color:#4ade80"></i><b class="text-white text-lg block">És ami még</b><ul class="bullet mt-2 space-y-1 text-sm text-slate-300"><li>A stratégia vitt a tanácsadásba</li><li>A marketing a Boschhoz</li></ul></div></div>
+      <div data-panel="t2" class="tab-panel grid sm:grid-cols-2 lg:grid-cols-3 gap-4 hidden"><div class="tcard" style="--c:#60a5fa"><i data-lucide="tent" class="w-6 h-6 mb-2" style="color:#60a5fa"></i><b class="text-white text-lg block">Gólyatábor</b><p class="text-sm text-slate-300 mt-2">Itt lesz az a 15 ember, aki később felhív: „figyu, holnap ZH”.</p></div><div class="tcard" style="--c:#c084fc"><i data-lucide="building" class="w-6 h-6 mb-2" style="color:#c084fc"></i><b class="text-white text-lg block">Koli</b><p class="text-sm text-slate-300 mt-2">Zajos és olcsó, cserébe vannak körülötted emberek. Főleg ha szétszórt vagy, mint én voltam.</p></div><div class="tcard" style="--c:#2dd4bf"><i data-lucide="key-round" class="w-6 h-6 mb-2" style="color:#2dd4bf"></i><b class="text-white text-lg block">Albérlet később</b><p class="text-sm text-slate-300 mt-2">Később jó. De előtte legyenek barátaid: a Neptun nem fog felhívni a ZH előtt.</p></div></div>
+      <div data-panel="t3" class="tab-panel grid sm:grid-cols-2 lg:grid-cols-3 gap-4 hidden"><div class="tcard" style="--c:#60a5fa"><i data-lucide="graduation-cap" class="w-6 h-6 mb-2" style="color:#60a5fa"></i><b class="text-white text-lg block">A · Tanulmányi út</b><p class="text-sm text-slate-300 mt-2">Jó jegy, szakkollégium, verseny. Sokan ezen az úton kerülnek be tanácsadónak.</p></div><div class="tcard" style="--c:#c084fc"><i data-lucide="briefcase" class="w-6 h-6 mb-2" style="color:#c084fc"></i><b class="text-white text-lg block">B · Gyakornoki út</b><p class="text-sm text-slate-300 mt-2">A „pályakezdő” állás is 2–5 évet kér. Gyakornokként viszont sokszor bent maradsz.</p></div><div class="tcard" style="--c:#f472b6"><i data-lucide="users" class="w-6 h-6 mb-2" style="color:#f472b6"></i><div class="font-display text-4xl font-bold text-white leading-none mb-1">300+</div><b class="text-white text-lg block">Verseny</b><p class="text-sm text-slate-300 mt-2">ennyien jelentkeznek egy helyre. Valahogy ki kell tűnni.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 POZÍCIÓK -->
+<section class="slide" data-title="Furcsa állásnevek">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="anim uppercase tracking-[.28em] text-sm text-pink-400 mb-2" style="--d:.05s">Játék #1</p>
+        <h2 class="anim font-display font-bold text-3xl md:text-5xl" style="--d:.1s">Furcsa a név – <span class="grad-text">valódi a munka</span></h2>
+        <p class="anim mt-2 text-slate-400" style="--d:.2s">Nem csak informatika. Kattints, és kiderül, mit csinál valójában.</p>
+      </div>
+      <button id="flipAll" class="anim text-sm px-4 py-2 rounded-xl glass" style="--d:.25s">Mindet megfordítom</button>
+    </div>
+    <div class="mt-7 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="anim flip h-72" style="--d:0.30s">
+        <div class="flip-inner">
+          <div class="face glass rounded-2xl p-5 flex flex-col justify-between">
+            <i data-lucide="calculator" class="w-7 h-7 text-blue-300"></i>
+            <div><h3 class="font-display text-xl font-bold text-white">Controller</h3><p class="text-slate-500 text-sm mt-2">Játékvezérlő? Rendőr?</p></div>
+          </div>
+          <div class="face back rounded-2xl p-5 bg-gradient-to-br from-blue-600/40 to-slate-900 border border-blue-400/40 flex flex-col justify-center">
+            <p class="text-white font-semibold">Pénzügyi kontroller.</p>
+            <p class="text-slate-300 text-sm mt-2">Figyeli a cég pénzét: terv vs. tény, hol megy el több, hol van fölösleg. Számvitel és pénzügy, a közgáz egyik fő útja.</p>
+          </div>
+        </div>
+      </div>
+      <div class="anim flip h-72" style="--d:0.38s">
+        <div class="flip-inner">
+          <div class="face glass rounded-2xl p-5 flex flex-col justify-between">
+            <i data-lucide="shopping-cart" class="w-7 h-7 text-purple-300"></i>
+            <div><h3 class="font-display text-xl font-bold text-white">Category Manager</h3><p class="text-slate-500 text-sm mt-2">Kategória? Menedzser? Mi?</p></div>
+          </div>
+          <div class="face back rounded-2xl p-5 bg-gradient-to-br from-purple-600/40 to-slate-900 border border-purple-400/40 flex flex-col justify-center">
+            <p class="text-white font-semibold">Egy termékkör felelőse egy áruházláncnál.</p>
+            <p class="text-slate-300 text-sm mt-2">Például a tejtermékeké: mit tartsanak, mennyiért, kitől vegyék, mi legyen akcióban. Árképzés, marketing és tárgyalás egyben.</p>
+          </div>
+        </div>
+      </div>
+      <div class="anim flip h-72" style="--d:0.46s">
+        <div class="flip-inner">
+          <div class="face glass rounded-2xl p-5 flex flex-col justify-between">
+            <i data-lucide="users" class="w-7 h-7 text-teal-300"></i>
+            <div><h3 class="font-display text-xl font-bold text-white">Scrum Master</h3><p class="text-slate-500 text-sm mt-2">Rugby? Harcművészet?</p></div>
+          </div>
+          <div class="face back rounded-2xl p-5 bg-gradient-to-br from-teal-600/40 to-slate-900 border border-teal-400/40 flex flex-col justify-center">
+            <p class="text-white font-semibold">Egy fejlesztőcsapat szervezője.</p>
+            <p class="text-slate-300 text-sm mt-2">Nem főnök: a csapat ritmusát viszi és elhárítja az akadályokat, hogy gyorsan haladjanak. Szinte minden IT-cégnél és banknál van.</p>
+          </div>
+        </div>
+      </div>
+      <div class="anim flip h-72" style="--d:.54s">
+        <div class="flip-inner">
+          <div class="face glass rounded-2xl p-5 flex flex-col justify-between">
+            <i data-lucide="database" class="w-7 h-7 text-pink-300"></i>
+            <div><h3 class="font-display text-xl font-bold text-white">Data Products Chapter Lead</h3><p class="text-slate-500 text-sm mt-2">Ez meg mi?</p></div>
+          </div>
+          <div class="face back rounded-2xl p-5 bg-gradient-to-br from-pink-600/45 to-slate-900 border border-pink-400/50 flex flex-col justify-center glow-purple">
+            <p class="text-pink-200 text-xs uppercase tracking-widest mb-1">Ez vagyok én</p>
+            <p class="text-white font-semibold">30 fős adatos csapat vezetője</p>
+            <p class="text-slate-300 text-sm mt-2">Telekom · ilyen pozíció 17 évesen még nem létezett.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="anim mt-5 text-xs text-slate-500" style="--d:.7s">Mind létező, gyakori pozíció nálunk is: bankoknál, kereskedelmi láncoknál, IT-cégeknél.</p>
+  </div>
+</section>
+
+<!-- 8 CONSULTING -->
+<section class="slide" data-title="Consulting & az én utam">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <p class="anim uppercase tracking-[.28em] text-sm text-teal-400 mb-2" style="--d:.05s">03 · Munka · az utam</p>
+    <h2 class="anim font-display font-bold text-4xl md:text-5xl" style="--d:.1s">A consulting <span class="grad-text">gyorsítósáv</span></h2>
+    <div class="relative mt-10">
+      <div class="hidden md:block absolute left-6 right-6 top-7 h-1 rounded-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 opacity-70"></div>
+      <div class="grid md:grid-cols-3 gap-5 relative">
+        <div class="anim" style="--d:.25s">
+          <div class="w-14 h-14 rounded-2xl bg-blue-600 flex items-center justify-center glow-blue relative z-10"><i data-lucide="plane" class="w-7 h-7 text-white"></i></div>
+          <div class="glass rounded-2xl p-5 mt-4">
+            <p class="text-xs text-blue-300 uppercase tracking-widest">PwC · Hollandia</p>
+            <h3 class="font-display text-2xl font-bold text-white mt-1">Új ügyfél, új iparág</h3>
+            <p class="text-slate-400 text-sm mt-2">Negyedévente más cég: bank, bolt, logisztika. Angolul, idegen országban. Olyan, mintha évente egy új egyetemet végeznék.</p>
+          </div>
+        </div>
+        <div class="anim" style="--d:.38s">
+          <div class="w-14 h-14 rounded-2xl bg-purple-600 flex items-center justify-center glow-purple relative z-10"><i data-lucide="globe" class="w-7 h-7 text-white"></i></div>
+          <div class="glass rounded-2xl p-5 mt-4">
+            <p class="text-xs text-purple-300 uppercase tracking-widest">Bosch</p>
+            <h3 class="font-display text-2xl font-bold text-white mt-1">Marketingadat, sok ország</h3>
+            <p class="text-slate-400 text-sm mt-2">Ugyanaz a kampány máshogy nézett ki Németországban és Brazíliában. Az én dolgom az volt, hogy ebből egy érthető kép legyen.</p>
+          </div>
+        </div>
+        <div class="anim" style="--d:.5s">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center relative z-10 pulse-ring"><i data-lucide="users-round" class="w-7 h-7 text-white"></i></div>
+          <div class="rounded-2xl p-5 mt-4 bg-gradient-to-br from-pink-600/25 to-purple-700/20 border border-pink-400/40">
+            <p class="text-xs text-pink-300 uppercase tracking-widest">Telekom · januártól</p>
+            <h3 class="font-display text-2xl font-bold text-white mt-1">30 fős csapat</h3>
+            <p class="text-slate-200 text-sm mt-2">Olyan adatokat csinálunk, amit a kollégák reggel tényleg megnyitnak. Nem egy riport, ami a fiókban porosodik.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="anim mt-6 grid md:grid-cols-3 gap-3" style="--d:.65s">
+      <div class="rounded-xl bg-slate-900/70 border border-slate-700 p-4 flex gap-3"><i data-lucide="gauge" class="w-6 h-6 text-yellow-300 shrink-0"></i><div class="text-sm"><b class="text-white">Két év alatt tíz évnyi</b><p class="text-slate-400">Annyi céget látsz belülről, mint máshol egy évtized alatt.</p></div></div>
+      <div class="rounded-xl bg-slate-900/70 border border-slate-700 p-4 flex gap-3"><i data-lucide="puzzle" class="w-6 h-6 text-teal-300 shrink-0"></i><div class="text-sm"><b class="text-white">Szétszeded a nagy kérdést</b><p class="text-slate-400">Egy nagy kérdésből négy kisebb lesz, amire már van válasz.</p></div></div>
+      <div class="rounded-xl bg-slate-900/70 border border-slate-700 p-4 flex gap-3"><i data-lucide="compass" class="w-6 h-6 text-purple-300 shrink-0"></i><div class="text-sm"><b class="text-white">Még nem kell eldöntened</b><p class="text-slate-400">Kipróbálsz sok mindent, és utána maradsz annál, ami tényleg érdekel.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 MARKETING -->
+<section class="slide" data-title="A marketing nem csak Insta">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <p class="anim uppercase tracking-[.28em] text-sm text-purple-400 mb-2" style="--d:.05s">II. fejezet · Hogyan lesz az adatból üzlet?</p>
+    <h2 class="anim font-display font-bold text-4xl md:text-6xl" style="--d:.1s">A marketing nem csak <span class="text-slate-500">Insta-poszt</span></h2>
+    <p class="anim mt-3 text-slate-400" style="--d:.2s">A legtöbben arra gondolnak, aki posztol. Az csak egy szelete az egésznek.</p>
+    <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div class="anim glass rounded-2xl p-5 hover:-translate-y-1 transition" style="--d:.25s"><div class="w-11 h-11 rounded-xl bg-blue-500/20 flex items-center justify-center mb-3"><i data-lucide="coins" class="w-5 h-5 text-blue-300"></i></div><b class="text-white text-lg">Árképzés</b><p class="text-sm text-slate-400 mt-1">Mennyibe kerüljön, hogy megvegyék, és még meg is érje?</p></div>
+      <div class="anim glass rounded-2xl p-5 hover:-translate-y-1 transition" style="--d:.3s"><div class="w-11 h-11 rounded-xl bg-purple-500/20 flex items-center justify-center mb-3"><i data-lucide="package" class="w-5 h-5 text-purple-300"></i></div><b class="text-white text-lg">Termék</b><p class="text-sm text-slate-400 mt-1">Kinek szól, és miben más, mint a többi?</p></div>
+      <div class="anim glass rounded-2xl p-5 hover:-translate-y-1 transition" style="--d:.35s"><div class="w-11 h-11 rounded-xl bg-teal-500/20 flex items-center justify-center mb-3"><i data-lucide="search" class="w-5 h-5 text-teal-300"></i></div><b class="text-white text-lg">Ügyfélkutatás</b><p class="text-sm text-slate-400 mt-1">Beszélgetés, kérdőív, és az, hogy mit csinálnak az emberek valójában.</p></div>
+      <div class="anim glass rounded-2xl p-5 hover:-translate-y-1 transition" style="--d:.4s"><div class="w-11 h-11 rounded-xl bg-pink-500/20 flex items-center justify-center mb-3"><i data-lucide="megaphone" class="w-5 h-5 text-pink-300"></i></div><b class="text-white text-lg">Márka</b><p class="text-sm text-slate-400 mt-1">Mit mondunk, és hol mondjuk el?</p></div>
+      <div class="anim glass rounded-2xl p-5 hover:-translate-y-1 transition" style="--d:.45s"><div class="w-11 h-11 rounded-xl bg-yellow-500/20 flex items-center justify-center mb-3"><i data-lucide="bar-chart-3" class="w-5 h-5 text-yellow-300"></i></div><b class="text-white text-lg">Kampánymérés</b><p class="text-sm text-slate-400 mt-1">Melyik hirdetés hozott tényleg eladást, és mennyibe került?</p></div>
+      <div class="anim rounded-2xl p-5 glow-purple border border-purple-400/40 bg-gradient-to-br from-purple-600/25 to-slate-900 hover:-translate-y-1 transition" style="--d:.5s"><div class="w-11 h-11 rounded-xl bg-purple-500/30 flex items-center justify-center mb-3"><i data-lucide="database" class="w-5 h-5 text-purple-200"></i></div><b class="text-white text-lg">Marketingadat</b><p class="text-sm text-slate-200 mt-1">A marketing csak annyira jó, amennyire az adatai rendben vannak. Pont itt kapcsolódom én.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 TIKTOK -->
+<section class="slide" data-title="TikTok & Spotify">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="anim uppercase tracking-[.28em] text-sm text-blue-400 mb-2" style="--d:.05s">03 · Munka · hétköznapi adat</p>
+        <h2 class="anim font-display font-bold text-4xl md:text-5xl" style="--d:.1s">TikTok & Spotify <span class="grad-text">röntgen</span></h2>
+        <p class="anim mt-2 text-slate-400" style="--d:.2s">Elég neki <span id="interCount">20–30</span> mozdulatod, és már elég jól ismer.</p>
+      </div>
+      <button id="xrayBtn" class="anim px-5 py-2.5 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600" style="--d:.25s">Röntgen</button>
+    </div>
+    <div class="mt-6 grid md:grid-cols-2 gap-4">
+      <div class="anim glass rounded-2xl p-5" style="--d:.3s">
+        <h3 class="font-display text-2xl font-bold text-white">TikTok</h3>
+        <p class="text-sm text-slate-400 mt-1">Nem a lájk számít, hanem hogy hol állsz meg</p>
+        <div class="mt-4 flex items-center gap-4">
+          <div class="relative w-24 h-24">
+            <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+              <circle cx="50" cy="50" r="40" stroke="#1e293b" stroke-width="9" fill="none"/>
+              <circle id="dwellRing" cx="50" cy="50" r="40" stroke="#ec4899" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251" style="transition:stroke-dashoffset 1.6s linear"/>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center"><span id="dwellNum" class="font-display text-2xl font-bold">0,0</span><span class="text-[0.625rem] text-slate-500">mp</span></div>
+          </div>
+          <ul class="bullet space-y-1.5 text-sm text-slate-300">
+            <li>Megálltál egy szakításos videónál</li>
+            <li>Visszanézted, hanggal</li>
+            <li>Éjjel nézted: az is számít</li>
+          </ul>
+        </div>
+        <div class="xray-out mt-4 rounded-xl bg-slate-900/80 border border-pink-400/25 p-3 text-sm opacity-0 transition">„Most szomorú vagy.” Jön a következő tíz hasonló videó.</div>
+      </div>
+      <div class="anim glass rounded-2xl p-5" style="--d:.4s">
+        <h3 class="font-display text-2xl font-bold text-white">Spotify</h3>
+        <p class="text-sm text-slate-400 mt-1">Tempó, szomorú vagy vidám hangnem, energia: ebből olvassa a hangulatod</p>
+        <div class="mt-4 space-y-2 text-sm">
+          <div><div class="flex justify-between"><span>Tempó</span><span>lassú</span></div><div class="h-2 bg-slate-800 rounded-full mt-1"><div class="bar-fill h-full rounded-full bg-green-400" data-w="35%"></div></div></div>
+          <div><div class="flex justify-between"><span>Moll</span><span>magas</span></div><div class="h-2 bg-slate-800 rounded-full mt-1"><div class="bar-fill h-full rounded-full bg-purple-400" data-w="80%"></div></div></div>
+          <div><div class="flex justify-between"><span>Energia</span><span>alacsony</span></div><div class="h-2 bg-slate-800 rounded-full mt-1"><div class="bar-fill h-full rounded-full bg-orange-400" data-w="28%"></div></div></div>
+        </div>
+        <div class="xray-out mt-4 rounded-xl bg-slate-900/80 border border-green-400/25 p-3 text-sm opacity-0 transition">Jön egy szomorú indie lista, pont amikor kell.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 TARGET -->
+<section class="slide" data-title="A Target-sztori">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <p class="anim uppercase tracking-[.28em] text-sm text-pink-400 mb-2" style="--d:.05s">Játék #2 · Igaz történet</p>
+    <h2 class="anim font-display font-bold text-3xl md:text-5xl" style="--d:.1s">Négy ártatlan termék a <span class="text-red-400">Target</span>ben.<br/><span class="grad-text">Ki vehette, és honnan tudták?</span></h2>
+    <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="anim glass rounded-2xl p-5 text-center" style="--d:.2s"><div class="w-16 h-16 mx-auto rounded-2xl bg-blue-500/20 flex items-center justify-center"><i data-lucide="droplets" class="w-8 h-8 text-blue-300"></i></div><p class="mt-3 font-semibold text-white">Illatmentes testápoló</p><p class="text-xs text-slate-500">nagy kiszerelés</p></div>
+      <div class="anim glass rounded-2xl p-5 text-center" style="--d:.28s"><div class="w-16 h-16 mx-auto rounded-2xl bg-purple-500/20 flex items-center justify-center"><i data-lucide="pill" class="w-8 h-8 text-purple-300"></i></div><p class="mt-3 font-semibold text-white">Magnézium</p><p class="text-xs text-slate-500">+ cink, kalcium</p></div>
+      <div class="anim glass rounded-2xl p-5 text-center" style="--d:.36s"><div class="w-16 h-16 mx-auto rounded-2xl bg-teal-500/20 flex items-center justify-center"><i data-lucide="package" class="w-8 h-8 text-teal-300"></i></div><p class="mt-3 font-semibold text-white">Nagy zsebkendő</p><p class="text-xs text-slate-500">családi méret</p></div>
+      <div class="anim glass rounded-2xl p-5 text-center" style="--d:.44s"><div class="w-16 h-16 mx-auto rounded-2xl bg-pink-500/20 flex items-center justify-center"><i data-lucide="spray-can" class="w-8 h-8 text-pink-300"></i></div><p class="mt-3 font-semibold text-white">Kézfertőtlenítő</p><p class="text-xs text-slate-500">több darab</p></div>
+    </div>
+    <div class="anim mt-7 flex justify-center" style="--d:.55s">
+      <button id="targetBtn" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl font-semibold text-white bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 glow-purple">Válasz felfedése</button>
+    </div>
+    <div id="targetReveal" class="reveal-box">
+      <div class="mt-5 grid md:grid-cols-2 gap-3">
+        <div class="rounded-2xl p-5 bg-teal-500/10 border border-teal-400/35">
+          <h3 class="font-display text-xl font-bold text-white">Tinédzser lány – a Target előbb tudta, mint az apja</h3>
+          <ul class="bullet mt-3 space-y-2 text-sm text-slate-300">
+            <li>Kb. 25 termékből kiszámolta, hogy babát vár</li>
+            <li>Babás kuponokat küldött a postaládába</li>
+            <li>Az apa berontott, pár nap múlva bocsánatot kért</li>
+          </ul>
+        </div>
+        <div class="rounded-2xl p-5 bg-purple-500/10 border border-purple-400/35">
+          <h3 class="font-display text-xl font-bold text-white">A csavar</h3>
+          <ul class="bullet mt-3 space-y-2 text-sm text-slate-300">
+            <li>Az emberek megijedtek tőle</li>
+            <li>Ezért fűnyíró- és pohárkuponokat kevertek közé</li>
+            <li>Az adat hatalom. Ezért felelősség is.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 EGY ÜGYFÉLKÉP -->
+<section class="slide" data-title="Egy ügyfélkép">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="anim uppercase tracking-[.28em] text-sm text-purple-400 mb-2" style="--d:.05s">03 · Munka · a valódi feladat</p>
+        <h2 class="anim font-display font-bold text-3xl md:text-5xl" style="--d:.1s">Egy vásárló, <span class="grad-text">négy rendszer</span>. Ki ő valójában?</h2>
+      </div>
+      <div class="anim glass rounded-xl p-1 flex" style="--d:.2s"><button data-flow="chaos" class="flow-btn on">Szétszórtan</button><button data-flow="clean" class="flow-btn">Összekötve</button></div>
+    </div>
+    <div id="cvStage" data-s="chaos" class="cv anim mt-8 grid lg:grid-cols-[1fr_auto_1fr_1fr] gap-5 items-center" style="--d:.3s">
+      <div class="space-y-3 text-slate-300"><div class="src flex items-center gap-3"><i data-lucide="shopping-cart" class="w-5 h-5 shrink-0"></i><div><b class="text-white text-sm">Webshop</b><p class="text-xs"><span class="v-chaos text-red-200">anna.n@mail · #W-310</span><span class="v-clean text-teal-100">Nagy Anna · ID 100245</span></p></div></div><div class="src flex items-center gap-3"><i data-lucide="store" class="w-5 h-5 shrink-0"></i><div><b class="text-white text-sm">Bolti kártya</b><p class="text-xs"><span class="v-chaos text-red-200">Nagy A. · kártya 7710</span><span class="v-clean text-teal-100">Nagy Anna · ID 100245</span></p></div></div><div class="src flex items-center gap-3"><i data-lucide="smartphone" class="w-5 h-5 shrink-0"></i><div><b class="text-white text-sm">App</b><p class="text-xs"><span class="v-chaos text-red-200">anna_n_99 · push-id ?</span><span class="v-clean text-teal-100">Nagy Anna · ID 100245</span></p></div></div><div class="src flex items-center gap-3"><i data-lucide="headset" class="w-5 h-5 shrink-0"></i><div><b class="text-white text-sm">Ügyfélszolgálat</b><p class="text-xs"><span class="v-chaos text-red-200">Anna Nagy · nincs ID</span><span class="v-clean text-teal-100">Nagy Anna · ID 100245</span></p></div></div></div>
+      <div class="cv-link hidden lg:block"></div>
+      <div class="cv-prof"><div class="flex items-center gap-3 mb-3"><div class="w-12 h-12 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white"><span class="v-chaos">?</span><span class="v-clean">NA</span></div><div><p class="text-xs uppercase tracking-widest text-slate-400"><span class="v-chaos">Négy név, nulla ember</span><span class="v-clean">Egy vásárló, egy kép</span></p><p class="font-display text-xl font-bold text-white"><span class="v-chaos text-slate-500">Ki ez?</span><span class="v-clean">Nagy Anna</span></p></div></div><div class="row flex justify-between gap-3 text-sm py-1.5 border-b border-slate-700/60" style="--i:0"><span class="text-slate-400">Webshop</span><span class="v-chaos text-slate-600">???</span><b class="v-clean text-white text-right">sneaker a kosárban, 7 napja</b></div><div class="row flex justify-between gap-3 text-sm py-1.5 border-b border-slate-700/60" style="--i:1"><span class="text-slate-400">Bolt</span><span class="v-chaos text-slate-600">???</span><b class="v-clean text-white text-right">megvette tegnap, teljes áron</b></div><div class="row flex justify-between gap-3 text-sm py-1.5 border-b border-slate-700/60" style="--i:2"><span class="text-slate-400">App</span><span class="v-chaos text-slate-600">???</span><b class="v-clean text-white text-right">kuponértesítés: be</b></div><div class="row flex justify-between gap-3 text-sm py-1.5 border-b border-slate-700/60" style="--i:3"><span class="text-slate-400">Törzsvásárló</span><span class="v-chaos text-slate-600">???</span><b class="v-clean text-white text-right">3 éve</b></div></div>
+      <div class="cv-out"><p class="text-xs uppercase tracking-widest text-slate-400">Mit lát az üzlet?</p>
+        <p class="font-display text-2xl font-semibold text-white mt-3"><span class="v-chaos">„Bent hagyta a cipőt a kosárban. Küldjünk neki 20% kupont!”</span><span class="v-clean">„Ne kupont küldjünk. Ajánljunk ápolót a cipőhöz, amit már megvett.”</span></p>
+        <p class="text-sm text-slate-300 mt-3"><span class="v-chaos">Azt, hogy tegnap a boltban megvette, egy másik rendszer tudja. Anna most dühös.</span><span class="v-clean">Egy helyen látjuk a kosarat és a bolti vásárlást is. Anna marad.</span></p>
+        <p class="mt-4 text-xs font-semibold"><span class="v-chaos text-pink-300">✘ elveszett bizalom</span><span class="v-clean text-teal-300">✔ megtartott vásárló</span></p></div>
+    </div>
+    <p class="anim mt-6 text-center text-slate-400" style="--d:.6s">Ha az adat rossz, a döntés is az. Ha rendben van, jó döntés lesz belőle. <b class="text-white">Ezt csinálja a csapatom.</b></p>
+  </div>
+</section>
+
+<!-- SZEREP 1 -->
+<section class="slide" data-title="Data Engineer">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <div class="anim flex flex-wrap items-center gap-2 mb-3" style="--d:.05s"><span class="uppercase tracking-[.28em] text-sm text-blue-400 mr-2">03 · Munka · az adat útja</span><span class="px-3 py-1 rounded-full text-xs border text-white border-blue-400/60 bg-blue-500/25">1 · Engineer</span><span class="px-3 py-1 rounded-full text-xs border text-slate-500 border-slate-700">2 · Analyst</span><span class="px-3 py-1 rounded-full text-xs border text-slate-500 border-slate-700">3 · Scientist</span><span class="px-3 py-1 rounded-full text-xs border text-slate-500 border-slate-700">4 · Lead</span></div>
+    <h2 class="anim font-display font-bold text-4xl md:text-5xl" style="--d:.1s"><span class="grad-text">Data Engineer</span> – a vízvezeték</h2>
+    <p class="anim mt-2 text-slate-400" style="--d:.16s">Ő viszi oda az adatot. Tisztán, és időben.</p>
+    <div class="mt-6 grid lg:grid-cols-[1.4fr_1fr] gap-5 items-stretch">
+      <div class="anim glass rounded-3xl p-4 md:p-5" style="--d:.25s"><svg viewBox="0 0 640 330" class="w-full h-auto"><defs><linearGradient id="gE" x1="0" x2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient></defs><g font-family="Inter,sans-serif" font-size="13" fill="#e2e8f0"><rect x="10" y="20" width="105" height="46" rx="12" fill="#0f2a4a" stroke="#3b82f6" class="fi" style="--d:0.0s"/><text x="62" y="48" text-anchor="middle" font-weight="600">CRM</text><path id="p0" d="M115 43 C 200 43, 200 165, 270 165" fill="none" stroke="#334155" stroke-width="3"/><path d="M115 43 C 200 43, 200 165, 270 165" fill="none" stroke="#3b82f6" stroke-width="3" stroke-dasharray="8 8" opacity=".7"><animate attributeName="stroke-dashoffset" to="-32" dur="1s" repeatCount="indefinite"/></path><circle r="5" fill="#f472b6"><animateMotion dur="2.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p0"/></animateMotion></circle><rect x="10" y="95" width="105" height="46" rx="12" fill="#0f2a4a" stroke="#3b82f6" class="fi" style="--d:0.15s"/><text x="62" y="123" text-anchor="middle" font-weight="600">App</text><path id="p1" d="M115 118 C 200 118, 200 165, 270 165" fill="none" stroke="#334155" stroke-width="3"/><path d="M115 118 C 200 118, 200 165, 270 165" fill="none" stroke="#3b82f6" stroke-width="3" stroke-dasharray="8 8" opacity=".7"><animate attributeName="stroke-dashoffset" to="-32" dur="1s" repeatCount="indefinite"/></path><circle r="5" fill="#fde047"><animateMotion dur="2.4s" begin="0.6s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle><rect x="10" y="170" width="105" height="46" rx="12" fill="#0f2a4a" stroke="#3b82f6" class="fi" style="--d:0.3s"/><text x="62" y="198" text-anchor="middle" font-weight="600">Hálózat</text><path id="p2" d="M115 193 C 200 193, 200 165, 270 165" fill="none" stroke="#334155" stroke-width="3"/><path d="M115 193 C 200 193, 200 165, 270 165" fill="none" stroke="#3b82f6" stroke-width="3" stroke-dasharray="8 8" opacity=".7"><animate attributeName="stroke-dashoffset" to="-32" dur="1s" repeatCount="indefinite"/></path><circle r="5" fill="#fb923c"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle><rect x="10" y="245" width="105" height="46" rx="12" fill="#0f2a4a" stroke="#3b82f6" class="fi" style="--d:0.44999999999999996s"/><text x="62" y="273" text-anchor="middle" font-weight="600">Számla</text><path id="p3" d="M115 268 C 200 268, 200 165, 270 165" fill="none" stroke="#334155" stroke-width="3"/><path d="M115 268 C 200 268, 200 165, 270 165" fill="none" stroke="#3b82f6" stroke-width="3" stroke-dasharray="8 8" opacity=".7"><animate attributeName="stroke-dashoffset" to="-32" dur="1s" repeatCount="indefinite"/></path><circle r="5" fill="#f472b6"><animateMotion dur="2.4s" begin="1.7999999999999998s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle><rect x="270" y="120" width="100" height="90" rx="18" fill="#0b1f3a" stroke="url(#gE)" stroke-width="2"/><circle cx="320" cy="158" r="20" fill="none" stroke="#2dd4bf" stroke-width="6" stroke-dasharray="7 5"><animateTransform attributeName="transform" type="rotate" from="0 320 158" to="360 320 158" dur="6s" repeatCount="indefinite"/></circle><text x="320" y="163" text-anchor="middle" font-weight="700" fill="#fff">ETL</text><text x="320" y="232" text-anchor="middle" font-size="11" fill="#94a3b8">tisztít · egyesít</text><path id="po" d="M370 165 L 505 165" stroke="#334155" stroke-width="3"/><path d="M370 165 L 505 165" stroke="#2dd4bf" stroke-width="3" stroke-dasharray="8 8"><animate attributeName="stroke-dashoffset" to="-32" dur="1s" repeatCount="indefinite"/></path><circle r="5" fill="#2dd4bf"><animateMotion dur="1.6s" begin="0s" repeatCount="indefinite"><mpath href="#po"/></animateMotion></circle><circle r="5" fill="#2dd4bf"><animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite"><mpath href="#po"/></animateMotion></circle><path d="M510 120v100a50 14 0 0 0 100 0v-100" fill="#0f2f33" stroke="#2dd4bf"/><path d="M510 155a50 14 0 0 0 100 0M510 190a50 14 0 0 0 100 0" fill="none" stroke="#2dd4bf" opacity=".5"/><ellipse cx="560" cy="120" rx="50" ry="14" fill="#115e59" stroke="#2dd4bf"/><text x="560" y="262" text-anchor="middle" font-weight="600">adattárház</text><text x="560" y="282" text-anchor="middle" fill="#2dd4bf" font-weight="700">12M sor / nap</text><text x="20" y="318" font-size="12" fill="#94a3b8">⏱ minden éjjel 02:00-kor fut   ·   ✓ 0 törött sor</text></g></svg></div>
+      <div class="space-y-4">
+        <div class="anim glass rounded-2xl p-5" style="--d:.35s"><p class="text-xs uppercase tracking-widest text-blue-300">Mit csinál?</p><ul class="bullet mt-3 space-y-2 text-slate-200"><li>Összeszed mindent, és egy helyre teszi</li><li>Minden éjjel lefut, akkor is, ha alszol</li><li>Ha ő hibázik, másnap mindenki rossz számot lát</li></ul><div class="mt-4 flex flex-wrap gap-2"><span class="glass rounded-full px-3 py-1 text-xs">SQL</span><span class="glass rounded-full px-3 py-1 text-xs">Python</span><span class="glass rounded-full px-3 py-1 text-xs">Spark</span><span class="glass rounded-full px-3 py-1 text-xs">Airflow</span><span class="glass rounded-full px-3 py-1 text-xs">Felhő</span></div></div>
+        <div class="anim rounded-2xl p-5 border" style="--d:.45s;border-color:#60a5fa66;background:#60a5fa14"><p class="text-xs uppercase tracking-widest" style="color:#60a5fa">A kérdése</p><p class="font-display text-xl text-white mt-1">„Ott van az adat, és hihetünk neki?”</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SZEREP 2 -->
+<section class="slide" data-title="Data Analyst">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <div class="anim flex flex-wrap items-center gap-2 mb-3" style="--d:.05s"><span class="uppercase tracking-[.28em] text-sm text-purple-400 mr-2">03 · Munka · az adat útja</span><span class="px-3 py-1 rounded-full text-xs border text-slate-500 border-slate-700">1 · Engineer</span><span class="px-3 py-1 rounded-full text-xs border text-white border-purple-400/60 bg-purple-500/25">2 · Analyst</span><span class="px-3 py-1 rounded-full text-xs border text-slate-500 border-slate-700">3 · Scientist</span><span class="px-3 py-1 rounded-full text-xs border text-slate-500 border-slate-700">4 · Lead</span></div>
+    <h2 class="anim font-display font-bold text-4xl md:text-5xl" style="--d:.1s"><span class="grad-text">Data Analyst</span> – Nyomozó</h2>
+    <p class="anim mt-2 text-slate-400" style="--d:.16s">Megkeresi, mi történt, és hogy miért.</p>
+    <div class="mt-6 grid lg:grid-cols-[1.4fr_1fr] gap-5 items-stretch">
+      <div class="anim glass rounded-3xl p-4 md:p-5" style="--d:.25s"><svg viewBox="0 0 640 330" class="w-full h-auto"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c084fc" stop-opacity=".45"/><stop offset="1" stop-color="#c084fc" stop-opacity="0"/></linearGradient></defs><g font-family="Inter,sans-serif" font-size="12" fill="#94a3b8"><line x1="40" y1="190" x2="610" y2="190" stroke="#334155"/><path d="M50 131 L128 128 L206 111 L284 53 L362 115 L440 124 L518 126 L596 130 L596 190 L50 190Z" fill="url(#gA)" class="fi" style="--d:1.2s"/><path d="M50 131 L128 128 L206 111 L284 53 L362 115 L440 124 L518 126 L596 130" fill="none" stroke="#c084fc" stroke-width="3.5" stroke-linejoin="round" class="draw" style="--len:800"/><text x="50" y="208" text-anchor="middle" font-size="10">1. hét</text><text x="128" y="208" text-anchor="middle" font-size="10">2. hét</text><text x="206" y="208" text-anchor="middle" font-size="10">3. hét</text><text x="284" y="208" text-anchor="middle" font-size="10">4. hét</text><text x="362" y="208" text-anchor="middle" font-size="10">5. hét</text><text x="440" y="208" text-anchor="middle" font-size="10">6. hét</text><text x="518" y="208" text-anchor="middle" font-size="10">7. hét</text><text x="596" y="208" text-anchor="middle" font-size="10">8. hét</text><circle cx="284" cy="53" r="6" fill="#f472b6" class="fi" style="--d:1.7s"><animate attributeName="r" values="6;14;6" dur="1.8s" repeatCount="indefinite"/></circle><g class="fi" style="--d:2s"><rect x="300" y="14" width="170" height="34" rx="10" fill="#4a1d3d" stroke="#f472b6"/><text x="385" y="36" text-anchor="middle" fill="#fbcfe8" font-weight="700">210 felmondás – mi történt?</text></g><text x="40" y="236" font-size="11" letter-spacing="1.5">MIÉRT? – BONTÁS OK SZERINT</text><text x="40" y="261" fill="#e2e8f0">Hálózati hiba</text><rect x="150" y="250" width="266" height="14" rx="7" fill="#f472b6" class="sx" style="--d:2.6s"/><text x="424" y="262" fill="#e2e8f0" font-weight="700" class="fi" style="--d:3.0s">58%</text><text x="40" y="287" fill="#e2e8f0">Árváltozás</text><rect x="150" y="276" width="124" height="14" rx="7" fill="#c084fc" class="sx" style="--d:2.8000000000000003s"/><text x="282" y="288" fill="#e2e8f0" font-weight="700" class="fi" style="--d:3.2s">27%</text><text x="40" y="313" fill="#e2e8f0">Egyéb</text><rect x="150" y="302" width="69" height="14" rx="7" fill="#64748b" class="sx" style="--d:3.0s"/><text x="227" y="314" fill="#e2e8f0" font-weight="700" class="fi" style="--d:3.4s">15%</text></g></svg></div>
+      <div class="space-y-4">
+        <div class="anim glass rounded-2xl p-5" style="--d:.35s"><p class="text-xs uppercase tracking-widest text-purple-300">Mit csinál?</p><ul class="bullet mt-3 space-y-2 text-slate-200"><li>Az ugrás mögé néz: mikor, hol, kiknél történt?</li><li>Grafikonból mondja, nem hasraütésből</li><li>Úgy mondja el, hogy a főnök is értse</li></ul><div class="mt-4 flex flex-wrap gap-2"><span class="glass rounded-full px-3 py-1 text-xs">SQL</span><span class="glass rounded-full px-3 py-1 text-xs">Excel</span><span class="glass rounded-full px-3 py-1 text-xs">Power BI</span><span class="glass rounded-full px-3 py-1 text-xs">Tableau</span></div></div>
+        <div class="anim rounded-2xl p-5 border" style="--d:.45s;border-color:#c084fc66;background:#c084fc14"><p class="text-xs uppercase tracking-widest" style="color:#c084fc">A kérdése</p><p class="font-display text-xl text-white mt-1">„Miért ugrott meg a felmondás a 4. héten?”</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SZEREP 3 -->
+<section class="slide" data-title="Data Scientist">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <div class="anim flex flex-wrap items-center gap-2 mb-3" style="--d:.05s"><span class="uppercase tracking-[.28em] text-sm text-teal-400 mr-2">03 · Munka · az adat útja</span><span class="px-3 py-1 rounded-full text-xs border text-slate-500 border-slate-700">1 · Engineer</span><span class="px-3 py-1 rounded-full text-xs border text-slate-500 border-slate-700">2 · Analyst</span><span class="px-3 py-1 rounded-full text-xs border text-white border-teal-400/60 bg-teal-500/25">3 · Scientist</span><span class="px-3 py-1 rounded-full text-xs border text-slate-500 border-slate-700">4 · Lead</span></div>
+    <h2 class="anim font-display font-bold text-4xl md:text-5xl" style="--d:.1s"><span class="grad-text">Data Scientist</span> – Jós</h2>
+    <p class="anim mt-2 text-slate-400" style="--d:.16s">A múltból tanul, és megpróbálja megmondani, mi jön.</p>
+    <div class="mt-6 grid lg:grid-cols-[1.4fr_1fr] gap-5 items-stretch">
+      <div class="anim glass rounded-3xl p-4 md:p-5" style="--d:.25s"><svg viewBox="0 0 640 330" class="w-full h-auto"><defs><linearGradient id="gS" x1="0" x2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#fde047"/></linearGradient></defs><g font-family="Inter,sans-serif" font-size="12" fill="#94a3b8"><line x1="30" y1="280" x2="390" y2="280" stroke="#334155"/><line x1="30" y1="20" x2="30" y2="280" stroke="#334155"/><text x="390" y="298" text-anchor="end" font-size="11">net-hibák száma →</text><text x="36" y="16" font-size="11">↑ panaszok</text><circle cx="132" cy="204" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.20s"/><circle cx="151" cy="191" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.24s"/><circle cx="68" cy="253" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.28s"/><circle cx="74" cy="231" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.32s"/><circle cx="199" cy="192" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.36s"/><circle cx="179" cy="212" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.40s"/><circle cx="59" cy="196" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.44s"/><circle cx="161" cy="238" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.48s"/><circle cx="67" cy="215" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.52s"/><circle cx="73" cy="255" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.56s"/><circle cx="158" cy="192" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.60s"/><circle cx="194" cy="200" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.64s"/><circle cx="107" cy="265" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.68s"/><circle cx="210" cy="259" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.72s"/><circle cx="65" cy="258" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.76s"/><circle cx="199" cy="235" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.80s"/><circle cx="62" cy="213" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.84s"/><circle cx="61" cy="256" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.88s"/><circle cx="84" cy="222" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.92s"/><circle cx="157" cy="203" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:0.96s"/><circle cx="188" cy="200" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:1.00s"/><circle cx="196" cy="224" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:1.04s"/><circle cx="193" cy="208" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:1.08s"/><circle cx="76" cy="259" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:1.12s"/><circle cx="196" cy="209" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:1.16s"/><circle cx="145" cy="197" r="5" fill="#2dd4bf" opacity=".85" class="fi" style="--d:1.20s"/><circle cx="350" cy="51" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:0.50s"/><circle cx="354" cy="50" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:0.55s"/><circle cx="368" cy="87" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:0.60s"/><circle cx="337" cy="144" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:0.65s"/><circle cx="290" cy="154" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:0.70s"/><circle cx="359" cy="151" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:0.75s"/><circle cx="302" cy="111" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:0.80s"/><circle cx="273" cy="81" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:0.85s"/><circle cx="272" cy="55" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:0.90s"/><circle cx="357" cy="111" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:0.95s"/><circle cx="344" cy="161" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:1.00s"/><circle cx="297" cy="149" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:1.05s"/><circle cx="283" cy="53" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:1.10s"/><circle cx="240" cy="142" r="5" fill="#f472b6" opacity=".9" class="fi" style="--d:1.15s"/><path d="M110 275 L390 70" stroke="#fde047" stroke-width="2.5" stroke-dasharray="6 5" fill="none" class="draw" style="--len:360;--delay:1.6s"/><circle cx="335" cy="62" r="7" fill="#fde047" class="fi" style="--d:2.2s"><animate attributeName="r" values="7;15;7" dur="1.8s" repeatCount="indefinite"/></circle><text x="322" y="44" fill="#fde047" font-weight="700" class="fi" style="--d:2.2s">Pisti</text><path d="M440 175 A80 80 0 0 1 600 175" fill="none" stroke="#1e293b" stroke-width="16" stroke-linecap="round"/><path d="M440 175 A80 80 0 0 1 600 175" fill="none" stroke="url(#gS)" stroke-width="16" stroke-linecap="round" class="gauge"/><text x="520" y="165" text-anchor="middle" font-size="34" font-weight="700" fill="#fde047" class="fi" style="--d:2.4s">72%</text><text x="520" y="195" text-anchor="middle" font-size="12">felmondási esély</text><text x="420" y="228" font-size="11" letter-spacing="1.5">MI SZÁMÍT A MODELLNEK?</text><text x="420" y="251" fill="#e2e8f0">panasz</text><rect x="490" y="240" width="120" height="12" rx="6" fill="#2dd4bf" class="sx" style="--d:2.8s"/><text x="420" y="275" fill="#e2e8f0">net-hiba</text><rect x="490" y="264" width="90" height="12" rx="6" fill="#2dd4bf" class="sx" style="--d:3.0s"/><text x="420" y="299" fill="#e2e8f0">számla</text><rect x="490" y="288" width="90" height="12" rx="6" fill="#2dd4bf" class="sx" style="--d:3.1999999999999997s"/></g></svg></div>
+      <div class="space-y-4">
+        <div class="anim glass rounded-2xl p-5" style="--d:.35s"><p class="text-xs uppercase tracking-widest text-teal-300">Mit csinál?</p><ul class="bullet mt-3 space-y-2 text-slate-200"><li>Megnézi, kik mondtak fel korábban</li><li>Minden ügyfélnek ad egy pontszámot</li><li>Utána megnézi: tényleg bejött-e</li></ul><div class="mt-4 flex flex-wrap gap-2"><span class="glass rounded-full px-3 py-1 text-xs">Python</span><span class="glass rounded-full px-3 py-1 text-xs">Statisztika</span><span class="glass rounded-full px-3 py-1 text-xs">Gépi tanulás</span></div></div>
+        <div class="anim rounded-2xl p-5 border" style="--d:.45s;border-color:#2dd4bf66;background:#2dd4bf14"><p class="text-xs uppercase tracking-widest" style="color:#2dd4bf">A kérdése</p><p class="font-display text-xl text-white mt-1">„Ki fog felmondani a következő hónapban?”</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SZEREP 4 -->
+<section class="slide" data-title="Manager / Lead">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <div class="anim flex flex-wrap items-center gap-2 mb-3" style="--d:.05s"><span class="uppercase tracking-[.28em] text-sm text-pink-400 mr-2">03 · Munka · az adat útja</span><span class="px-3 py-1 rounded-full text-xs border text-slate-500 border-slate-700">1 · Engineer</span><span class="px-3 py-1 rounded-full text-xs border text-slate-500 border-slate-700">2 · Analyst</span><span class="px-3 py-1 rounded-full text-xs border text-slate-500 border-slate-700">3 · Scientist</span><span class="px-3 py-1 rounded-full text-xs border text-white border-pink-400/60 bg-pink-500/25">4 · Lead</span></div>
+    <h2 class="anim font-display font-bold text-4xl md:text-5xl" style="--d:.1s"><span class="grad-text">Manager / Lead</span> – Fordító</h2>
+    <p class="anim mt-2 text-slate-400" style="--d:.16s">A számból feladat lesz. Én ezen az oldalon vagyok.</p>
+    <div class="mt-6 grid lg:grid-cols-[1.4fr_1fr] gap-5 items-stretch">
+      <div class="anim glass rounded-3xl p-4 md:p-5" style="--d:.25s"><div class="grid sm:grid-cols-[auto_1fr] gap-6 items-center"><div><div class="grid grid-cols-10 gap-1.5 w-[15.625rem] mx-auto"><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r s" style="--t:2.20s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r s" style="--t:2.38s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r s" style="--t:2.56s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r s" style="--t:2.74s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r s" style="--t:2.92s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r s" style="--t:3.10s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r s" style="--t:3.28s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r s" style="--t:3.46s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd r" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div><div class="cd" style="--t:0.00s"></div></div><p class="text-center text-xs text-slate-500 mt-3">100 ügyfél</p></div><div class="space-y-2 text-sm"><div class="anim rounded-xl p-3 bg-blue-500/10 border border-blue-400/30" style="--d:.5s"><b class="text-blue-200">Cél</b> <span class="text-slate-300">−15% felmondás</span></div><div class="anim rounded-xl p-3 bg-pink-500/10 border border-pink-400/30" style="--d:1s"><b class="text-pink-200">Veszélyben</b> <span class="text-slate-300">15 ügyfél (a modell jelzi)</span></div><div class="anim rounded-xl p-3 bg-teal-500/10 border border-teal-400/30" style="--d:1.8s"><b class="text-teal-200">Akció</b> <span class="text-slate-300">a care visszahívja őket → <b class="text-white">8 marad</b></span></div><div class="anim flex items-center gap-2 flex-wrap pt-2" style="--d:2.6s"><span class="px-2.5 py-1 rounded-full text-xs border" style="border-color:#60a5fa66;color:#60a5fa">Engineer</span><span class="px-2.5 py-1 rounded-full text-xs border" style="border-color:#c084fc66;color:#c084fc">Analyst</span><span class="px-2.5 py-1 rounded-full text-xs border" style="border-color:#2dd4bf66;color:#2dd4bf">Scientist</span><span class="text-slate-500">→</span><span class="px-3 py-1 rounded-full text-xs font-bold text-white bg-gradient-to-r from-pink-500 to-purple-600">Lead · én</span></div></div></div></div>
+      <div class="space-y-4">
+        <div class="anim glass rounded-2xl p-5" style="--d:.35s"><p class="text-xs uppercase tracking-widest text-pink-300">Mit csinál?</p><ul class="bullet mt-3 space-y-2 text-slate-200"><li>A célból konkrét teendőt csinál</li><li>Vezeti a csapatot, és megmondja, mi a fontos</li><li>Azt is kimondja, mit ne csináljon az üzlet</li></ul><div class="mt-4 flex flex-wrap gap-2"><span class="glass rounded-full px-3 py-1 text-xs">Prioritás</span><span class="glass rounded-full px-3 py-1 text-xs">Kommunikáció</span><span class="glass rounded-full px-3 py-1 text-xs">Üzleti érzék</span></div></div>
+        <div class="anim rounded-2xl p-5 border" style="--d:.45s;border-color:#f472b666;background:#f472b614"><p class="text-xs uppercase tracking-widest" style="color:#f472b6">A kérdése</p><p class="font-display text-xl text-white mt-1">„Mit csináljunk ezen a héten ebből?”</p></div><div class="anim grid grid-cols-2 gap-3 text-xs" style="--d:.55s"><div class="rounded-xl bg-teal-500/10 border border-teal-400/30 p-3"><b class="text-teal-300">Izgalmas</b><p class="text-slate-300 mt-1">Látod a hatását, és van mit kinyomozni</p></div><div class="rounded-xl bg-pink-500/10 border border-pink-400/30 p-3"><b class="text-pink-300">Kevésbé szexi</b><p class="text-slate-300 mt-1">Sok takarítás az adatban, sok meeting, és mindenki tegnapra kéri</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ATM FELADAT -->
+<section class="slide" data-title="ATM-feladat">
+  <div class="h-full flex flex-col px-5 md:px-8 py-5 w-full max-w-[1600px] mx-auto">
+    <div class="flex flex-wrap items-end justify-between gap-3 shrink-0">
+      <div>
+        <p class="anim uppercase tracking-[.28em] text-sm text-teal-400 mb-1" style="--d:.05s">Feladat · te tervezed a készpénzt</p>
+        <h2 class="anim font-display font-bold text-3xl md:text-5xl" style="--d:.1s">Három gép. <span class="grad-text">Hol állnak?</span></h2>
+      </div>
+      <div class="anim glass rounded-xl px-4 py-2 text-sm" style="--d:.2s"><span id="atmScore" class="text-white font-semibold">0</span> / 3</div>
+    </div>
+    <div class="anim mt-3 flex flex-wrap gap-2 shrink-0" id="atmTabs" style="--d:.25s"></div>
+    <div class="anim mt-3 flex-1 min-h-0 grid lg:grid-cols-[1fr_20rem] gap-4" style="--d:.3s">
+      <div class="glass rounded-3xl p-5 h-full flex flex-col" id="atmCharts"></div>
+      <div class="flex flex-col min-h-0 h-full">
+        <p class="text-xs uppercase tracking-widest text-slate-500 mb-2 shrink-0">Hol áll?</p>
+        <div id="atmLoc" class="grid grid-rows-6 gap-2 flex-1 min-h-0"></div>
+      </div>
+    </div>
+    <div id="atmResult" class="hidden shrink-0 mt-3"></div>
+  </div>
+</section>
+
+<!-- 4 AI A NAGYVILÁGBAN -->
+<section class="slide" data-title="AI a nagyvilágban">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <p class="anim uppercase tracking-[.28em] text-sm text-pink-400 mb-2" style="--d:.05s">A jövő 1/2 · 2016-ban még nem volt</p>
+    <h2 class="anim font-display font-bold text-4xl md:text-5xl" style="--d:.1s">Az AI a nagyvilágban: <span class="grad-text">nagyon hasznos</span>, és kiszámíthatatlan</h2>
+    <div class="relative mt-8">
+      <div class="tl-line hidden md:block absolute left-2 right-2 top-[0.4375rem] h-0.5 bg-gradient-to-r from-blue-400 via-pink-400 to-yellow-300"></div>
+      <div class="grid md:grid-cols-5 gap-4"><div class="anim relative pt-7" style="--d:0.3s"><span class="tl-dot absolute top-0 left-0 w-4 h-4 rounded-full bg-blue-400 ring-4 ring-blue-400/25"></span><div class="font-display text-2xl font-bold text-blue-300">2016</div><b class="text-white text-sm">AlphaGo</b><p class="text-xs text-slate-400 mt-1">Legyőzi a go világbajnokát, abban a játékban, amiről azt hittük, gép nem tudja.</p></div><div class="anim relative pt-7" style="--d:0.42s"><span class="tl-dot absolute top-0 left-0 w-4 h-4 rounded-full bg-purple-400 ring-4 ring-purple-400/25"></span><div class="font-display text-2xl font-bold text-purple-300">2017</div><b class="text-white text-sm">Transformer</b><p class="text-xs text-slate-400 mt-1">Egy kutatási cikk. Ma szinte minden csevegő erre épül.</p></div><div class="anim relative pt-7" style="--d:0.54s"><span class="tl-dot absolute top-0 left-0 w-4 h-4 rounded-full bg-pink-400 ring-4 ring-pink-400/25"></span><div class="font-display text-2xl font-bold text-pink-300">2022</div><b class="text-white text-sm">ChatGPT</b><p class="text-xs text-slate-400 mt-1">Két hónap alatt 100 millió ember. Innentől már nem csak a kutatóké.</p></div><div class="anim relative pt-7" style="--d:0.6599999999999999s"><span class="tl-dot absolute top-0 left-0 w-4 h-4 rounded-full bg-teal-400 ring-4 ring-teal-400/25"></span><div class="font-display text-2xl font-bold text-teal-300">2023–24</div><b class="text-white text-sm">Copilotok</b><p class="text-xs text-slate-400 mt-1">Beül a Wordbe, az Excelbe, a kódba és a mailbe.</p></div><div class="anim relative pt-7" style="--d:0.78s"><span class="tl-dot absolute top-0 left-0 w-4 h-4 rounded-full bg-yellow-400 ring-4 ring-yellow-400/25"></span><div class="font-display text-2xl font-bold text-yellow-300">2025 →</div><b class="text-white text-sm">AI-ügynökök</b><p class="text-xs text-slate-400 mt-1">Már nem csak válaszol: lépéseket is megcsinál helyetted.</p></div></div>
+    </div>
+    <p class="anim mt-7 text-slate-400 text-sm" style="--d:.8s">A baj nem az, hogy elveszi a munkát. Hanem hogy <b class="text-white">magabiztosan téved</b>. Három történet, kattints.</p>
+    <div class="mt-6 grid md:grid-cols-3 gap-4">
+      <div class="anim story h-72" style="--d:.3s">
+        <div class="story-inner h-full">
+          <div class="story-face rounded-2xl overflow-hidden relative h-full cursor-pointer">
+            <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=70" alt="" class="absolute inset-0 w-full h-full object-cover opacity-50" onerror="this.remove()"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent"></div>
+            <div class="absolute bottom-0 p-5">
+              <i data-lucide="file-x" class="w-7 h-7 text-pink-300 mb-2"></i>
+              <h3 class="font-display text-2xl font-bold text-white">Amazon HR-AI</h3>
+              <p class="text-slate-300 text-sm mt-1">Önéletrajzokat pontozott. Kattints.</p>
+            </div>
+          </div>
+          <div class="story-back rounded-2xl p-5 bg-gradient-to-br from-pink-700/50 to-slate-950 border border-pink-400/40 h-full flex flex-col justify-center">
+            <p class="text-white font-semibold">A „nő” szó lepontozott.</p>
+            <p class="text-slate-300 text-sm mt-2">2018, Amazon: a gép a cég régi, többségében férfi mérnökeinek önéletrajzain tanult. Ha a CV-n szerepelt a „women’s chess club”, rosszabb pontot kapott. Javítgatták, nem sikerült. Leállították. Tanulság: az AI a múltat másolja, nem az igazságot.</p>
+          </div>
+        </div>
+      </div>
+      <div class="anim story h-72" style="--d:.4s">
+        <div class="story-inner h-full">
+          <div class="story-face rounded-2xl overflow-hidden relative h-full cursor-pointer">
+            <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=900&q=70" alt="" class="absolute inset-0 w-full h-full object-cover opacity-45" onerror="this.remove()"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+            <div class="absolute bottom-0 p-5">
+              <i data-lucide="scan" class="w-7 h-7 text-purple-300 mb-2"></i>
+              <h3 class="font-display text-2xl font-bold text-white">Érzelem-kamera</h3>
+              <p class="text-slate-300 text-sm mt-1">Interjún „olvassa” az arcod. Kattints.</p>
+            </div>
+          </div>
+          <div class="story-back rounded-2xl p-5 bg-gradient-to-br from-purple-700/50 to-slate-950 border border-purple-400/40 h-full flex flex-col justify-center">
+            <p class="text-white font-semibold">A mosolyból nem következik, hogy boldog.</p>
+            <p class="text-slate-300 text-sm mt-2">Kate Crawford (Atlas of AI): az „érzelemfelismerő” kamerák 6 alapérzelembe sorolnak egy arcot. Egy 2019-es összegzés szerint ez tudományosan nem áll meg. Mégis használták állásinterjún, suliban, reptéren. Hibázik, és úgy tesz, mintha biztos lenne.</p>
+          </div>
+        </div>
+      </div>
+      <div class="anim story h-72" style="--d:.5s">
+        <div class="story-inner h-full">
+          <div class="story-face rounded-2xl overflow-hidden relative h-full cursor-pointer border border-teal-400/30">
+            <div class="absolute inset-0 bg-gradient-to-br from-teal-600/40 via-slate-900 to-blue-900"></div>
+            <div class="absolute bottom-0 p-5">
+              <i data-lucide="mic" class="w-7 h-7 text-teal-200 mb-2"></i>
+              <h3 class="font-display text-2xl font-bold text-white">Tristan Harris · TED</h3>
+              <p class="text-slate-200 text-sm mt-1">„Why AI is our ultimate test” · 2025</p>
+            </div>
+          </div>
+          <div class="story-back rounded-2xl p-5 bg-gradient-to-br from-teal-700/40 to-slate-950 border border-teal-400/40 h-full flex flex-col justify-center">
+            <p class="text-white font-semibold">Gyorsabban engedik ki, mint értik.</p>
+            <p class="text-slate-300 text-sm mt-2">Tristan Harris, TED 2025: deepfake, átverések, versenyfutás a cégek között. Az AI néha „kitalál” dolgot, és nem jelzi. Nem atomfegyver: nem lehet egy kapcsolóval leállítani, mert maga dönt új helyzetben.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</section>
+
+<!-- AI ÉS A MUNKAERŐPIAC (IT & ADAT) -->
+<section class="slide" data-title="AI és a munkaerőpiac">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-10 max-w-7xl mx-auto w-full">
+    <p class="anim uppercase tracking-[.28em] text-sm text-pink-400 mb-2" style="--d:.05s">A jövő 2/2 · IT és adat, őszintén</p>
+    <h2 class="anim font-display font-bold text-3xl md:text-5xl leading-tight" style="--d:.1s">Nem a munka tűnik el – <span class="grad-text">a belépő szint szűkül</span></h2>
+    <div class="mt-6 grid lg:grid-cols-3 gap-4">
+      <div class="anim glass rounded-3xl p-5" style="--d:.2s"><p class="text-xs uppercase tracking-widest text-pink-300">Stanford · ADP-bérszámfejtési adatok · 2026. aug.</p><div class="font-display text-6xl font-bold text-pink-300 mt-2">−<span data-count="19">0</span>%</div><p class="text-slate-300 mt-1">22–25 évesek foglalkoztatása az AI-nak leginkább kitett munkákban, a kevésbé kitett társaikhoz képest. Egy éve még −13% volt.</p><p class="text-xs text-slate-500 mt-2">A tapasztaltaké nem esett vissza.</p></div>
+      <div class="anim glass rounded-3xl p-5" style="--d:.3s"><p class="text-xs uppercase tracking-widest text-pink-300">Indeed · álláshirdetések 2020 februárja óta (USA)</p><div class="space-y-3 mt-4"><div><div class="flex justify-between"><span class="text-white font-semibold">Adat & analitika</span><span class="text-pink-300 font-bold">−37,6%</span></div><div class="h-3 rounded-full bg-slate-800 mt-1.5 overflow-hidden"><div class="sbar h-full rounded-full bg-gradient-to-r from-pink-500 to-pink-300" data-w="100%"></div></div></div><div><div class="flex justify-between"><span class="text-white font-semibold">Szoftverfejlesztés</span><span class="text-purple-300 font-bold">−19,2%</span></div><div class="h-3 rounded-full bg-slate-800 mt-1.5 overflow-hidden"><div class="sbar h-full rounded-full bg-gradient-to-r from-purple-500 to-purple-300" data-w="51%"></div></div></div><div><div class="flex justify-between"><span class="text-white font-semibold">Összes hirdetés</span><span class="text-teal-300 font-bold">+3,7%</span></div><div class="h-3 rounded-full bg-slate-800 mt-1.5 overflow-hidden"><div class="sbar h-full rounded-full bg-gradient-to-r from-teal-500 to-teal-300" data-w="10%"></div></div></div></div><p class="text-xs text-slate-500 mt-3">Az adatos hirdetések esnek a legtöbbet.</p></div>
+      <div class="anim glass rounded-3xl p-5" style="--d:.4s"><p class="text-xs uppercase tracking-widest text-yellow-300">Indeed · szoftverfejlesztés · 2026</p><div class="font-display text-6xl font-bold text-yellow-300 mt-2">4,5%</div><p class="text-slate-300 mt-1">a hirdetések belépő szintű aránya. A friss „visszapattanás” 71%-a is senior pozíció.</p><p class="text-xs text-slate-500 mt-2">Magyarországon (Randstad): tapasztalt adatosból még hiány van, a pályakezdőknek egyre nehezebb.</p></div>
+    </div>
+    <div class="mt-4 grid lg:grid-cols-3 gap-4"><div class="anim glass rounded-2xl p-5" style="--d:0.55s"><div class="flex items-center gap-3 mb-2"><i data-lucide="cpu" class="w-6 h-6 text-pink-300"></i><b class="text-white text-lg">Az AI a belépő feladatokat viszi</b></div><p class="text-slate-300 text-sm">Riport, adattisztítás, első kód, egyszerű SQL: pont ezekkel indultak eddig a juniorok. A Stanford szerint ott nagyobb a visszaesés, ahol az AI kiváltja a feladatot, nem csak segíti.</p></div><div class="anim glass rounded-2xl p-5" style="--d:0.65s"><div class="flex items-center gap-3 mb-2"><i data-lucide="door-closed" class="w-6 h-6 text-purple-300"></i><b class="text-white text-lg">Nem kirúgás, hanem fel nem vétel</b></div><p class="text-slate-300 text-sm">A csökkenés főleg kevesebb új felvételből jön, nem elbocsátásból, ezért a pályakezdők érzik meg először. Németországban a 20–24 évesek száma az AI-nak kitett munkákban kb. 14%-kal esett (ifo).</p></div><div class="anim glass rounded-2xl p-5" style="--d:0.75s"><div class="flex items-center gap-3 mb-2"><i data-lucide="layers" class="w-6 h-6 text-teal-300"></i><b class="text-white text-lg">Feljebb megy a léc</b></div><p class="text-slate-300 text-sm">Kevesebb junior hirdetés, több kért tapasztalat. Magyarországon a pályakezdők már egyetem alatt gyakornokoskodnak, mert a diploma önmagában kevés.</p></div></div>
+    <div class="anim mt-4 rounded-2xl p-4 bg-gradient-to-r from-pink-600/20 via-purple-600/20 to-teal-500/20 border border-purple-400/30" style="--d:.9s"><p class="text-slate-200"><b class="text-white">Nincs tömeges elbocsátás – de nehezebb bejutni.</b> Korai jelek, nem végleges ítélet. Ezért számít a gyakornoki tapasztalat már egyetem alatt, a mély üzleti és adatos alap, és hogy te legyél az, aki az AI kimenetét ellenőrzi.</p></div>
+    <p class="anim mt-3 text-xs text-slate-500" style="--d:1s">Források: Stanford Digital Economy Lab (Canaries in the Coal Mine, 2026. aug.), Indeed Hiring Lab (2026), ifo (2026), Randstad Magyarország (2026).</p>
+  </div>
+</section>
+
+<!-- 12 ÚTRAVALÓ NEKED -->
+<section class="slide" data-title="Mit tegyél most?">
+  <div class="min-h-full flex flex-col justify-center px-6 md:px-12 py-12 max-w-7xl mx-auto w-full">
+    <p class="anim uppercase tracking-[.28em] text-sm text-purple-400 mb-2" style="--d:.05s">Neked, 11.-esnek</p>
+    <h2 class="anim font-display font-bold text-4xl md:text-5xl" style="--d:.1s">Mit csinálnék, <span class="grad-text">ha most 11.-es lennék</span>?</h2>
+    <div class="relative mt-9">
+      <div class="tl-line hidden md:block absolute left-6 right-6 top-7 h-1 rounded-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 opacity-70"></div>
+      <div class="grid md:grid-cols-4 gap-5 relative"><div class="anim" style="--d:0.25s"><div class="w-14 h-14 rounded-2xl bg-blue-600 flex items-center justify-center relative z-10 glow-blue"><i data-lucide="book-open" class="w-7 h-7 text-white"></i></div><div class="glass rounded-2xl p-5 mt-4 h-[12.5rem]"><p class="text-xs text-blue-300 uppercase tracking-widest">11. évfolyam</p><h3 class="font-display text-2xl font-bold text-white mt-1">Alapok most</h3><ul class="bullet mt-3 space-y-2 text-sm text-slate-300"><li>A matek és az angol ne maradjon el</li><li>Próbáld ki az Excelt egy valódi táblán, nem csak a sulis feladaton</li></ul></div></div><div class="anim" style="--d:0.38s"><div class="w-14 h-14 rounded-2xl bg-purple-600 flex items-center justify-center relative z-10 glow-purple"><i data-lucide="target" class="w-7 h-7 text-white"></i></div><div class="glass rounded-2xl p-5 mt-4 h-[12.5rem]"><p class="text-xs text-purple-300 uppercase tracking-widest">12. évfolyam</p><h3 class="font-display text-2xl font-bold text-white mt-1">Felvételi okosan</h3><ul class="bullet mt-3 space-y-2 text-sm text-slate-300"><li>Nézd meg előre, mit ér az emelt. Én rosszul hittem</li><li>Második nyelv, nyelvvizsga</li></ul></div></div><div class="anim" style="--d:0.51s"><div class="w-14 h-14 rounded-2xl bg-teal-600 flex items-center justify-center relative z-10 glow-teal"><i data-lucide="graduation-cap" class="w-7 h-7 text-white"></i></div><div class="glass rounded-2xl p-5 mt-4 h-[12.5rem]"><p class="text-xs text-teal-300 uppercase tracking-widest">Egyetem</p><h3 class="font-display text-2xl font-bold text-white mt-1">Eszköztár</h3><ul class="bullet mt-3 space-y-2 text-sm text-slate-300"><li>Statisztika, és egy kis SQL vagy Python</li><li>Szakkoli, verseny, vagy gyakornoki</li></ul></div></div><div class="anim" style="--d:0.64s"><div class="w-14 h-14 rounded-2xl bg-pink-600 flex items-center justify-center relative z-10 glow-purple"><i data-lucide="rocket" class="w-7 h-7 text-white"></i></div><div class="glass rounded-2xl p-5 mt-4 h-[12.5rem]"><p class="text-xs text-pink-300 uppercase tracking-widest">Első munka</p><h3 class="font-display text-2xl font-bold text-white mt-1">Gyorsítósáv</h3><ul class="bullet mt-3 space-y-2 text-sm text-slate-300"><li>Gyakornokként bejutni, onnan sokszor bent maradsz</li><li>Kérdezz sokat: két év alatt rengeteget látsz</li></ul></div></div></div>
+    </div>
+    <div class="anim mt-6 rounded-2xl p-5 bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-teal-500/20 border border-purple-400/40 flex gap-4 items-center" style="--d:.9s">
+      <div class="w-14 h-14 rounded-2xl glass flex items-center justify-center shrink-0 pulse-ring"><i data-lucide="smartphone" class="w-7 h-7 text-purple-300"></i></div>
+      <div><p class="text-xs uppercase tracking-widest text-teal-300">Ma esti mini-kihívás</p><p class="text-slate-200 mt-1">Nyisd meg a friss Spotify Wrappedet, és nézd meg az Audio Twin kártyát. A Spotify megtalálta a világ másik végén a zenei ikertestvéredet, anélkül hogy ismernétek egymást. Pont ugyanezzel a matekkal találja meg a reklám is, mit fogsz venni holnap.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ZÁRÁS -->
+<section class="slide" data-title="Zárás & Q&A">
+  <div class="min-h-full flex flex-col items-center justify-center px-6 py-12 max-w-7xl mx-auto w-full text-center">
+    <p class="anim uppercase tracking-[.28em] text-sm text-teal-400 mb-3" style="--d:.05s">Útravaló</p>
+    <h2 class="anim font-display font-bold text-2xl md:text-4xl leading-tight max-w-4xl" style="--d:.15s">
+      17 évesen még nem dönteni kell, hanem alapozni.
+      <span class="grad-text"> Próbáld ki magad,</span> a többi majd kinő belőle.
+    </h2>
+
+    <div class="branch-map hidden sm:block w-full max-w-5xl mt-4" id="branchMap"><div id="branchStage" class="bstage"><svg class="branch-svg" id="branchSvg"></svg><div class="branch-center"><div class="rounded-2xl px-5 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-display font-bold text-lg glow-purple pulse-ring">Közgáz alap</div></div></div></div>
+
+    <div class="anim mt-3 flex flex-wrap justify-center gap-2 text-xs sm:hidden" id="branchTags" style="--d:.45s"></div>
+
+    <p class="anim mt-5 text-slate-400 text-sm" style="--d:.5s">Egy közgáz alap, és innen már 19 irány nyílik. Ez még csak a kezdet.</p>
+    <div class="anim mt-4 inline-flex items-center gap-3 px-7 py-4 rounded-3xl bg-gradient-to-r from-blue-600/30 via-purple-600/30 to-teal-500/30 border border-purple-400/40 glow-purple" style="--d:.6s">
+      <i data-lucide="message-circle-question" class="w-8 h-8"></i>
+      <div class="text-left">
+        <div class="font-display text-2xl font-bold text-white">Kérdések?</div>
+        <div class="text-slate-300 text-sm">Orbán Aladár</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- CONTROLS -->
+<div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 glass rounded-2xl px-2 py-1.5">
+  <button id="prevBtn" class="w-10 h-10 rounded-xl hover:bg-slate-800 flex items-center justify-center disabled:opacity-30" aria-label="Előző"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+  <div class="text-sm tabular-nums text-slate-400 min-w-[4.375rem] text-center"><span id="curNum" class="text-white font-semibold">1</span> / <span id="totNum">19</span></div>
+  <button id="nextBtn" class="w-10 h-10 rounded-xl hover:bg-slate-800 flex items-center justify-center disabled:opacity-30" aria-label="Következő"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+</div>
+<div class="fixed bottom-5 right-5 z-40 flex items-center gap-2">
+  <button id="resetBtn" class="h-10 px-3 rounded-xl glass flex items-center gap-2 text-sm text-slate-300" title="Előadás újraindítása"><i data-lucide="rotate-ccw" class="w-4 h-4"></i><span class="hidden sm:inline">Újra</span></button>
+  <button id="fsBtn" class="w-10 h-10 rounded-xl glass flex items-center justify-center text-slate-300"><i data-lucide="maximize" class="w-4 h-4"></i></button>
+</div>
+<div id="slideTitle" class="fixed top-5 left-6 z-40 text-xs uppercase tracking-[.25em] text-slate-500 hidden md:block"></div><div class="fixed bottom-0 left-0 right-0 h-1 z-40 bg-slate-800/50">
+  <div id="progress" class="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-teal-400 transition-all duration-500" style="width:0"></div>
+</div>
+
+<script>
+(() => {
+  if (window.lucide) lucide.createIcons();
+  const slides = [...document.querySelectorAll('.slide')];
+  const $ = (id) => document.getElementById(id);
+  $('totNum').textContent = slides.length;
+  let cur = 0;
+
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    cur = i;
+    slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.classList.toggle('past', k < i); });
+    slides[i].scrollTop = 0;
+    $('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    $('curNum').textContent = i + 1;
+    $('slideTitle').textContent = slides[i].dataset.title || '';
+    $('prevBtn').disabled = i === 0;
+    $('nextBtn').disabled = i === slides.length - 1;
+    history.replaceState(null, '', '#' + (i + 1));
+    if (window.lucide) lucide.createIcons();
+    fitSlide(slides[i]);
+    if (slides[i].querySelector('#branchMap')) drawBranches();
+  }
+  const next = () => go(cur + 1), prev = () => go(cur - 1);
+  const toggleFs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+
+  $('prevBtn').onclick = prev;
+  $('nextBtn').onclick = next;
+  $('fsBtn').onclick = toggleFs;
+  $('resetBtn').onclick = () => location.replace(location.pathname + location.search);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea')) return;
+    const onBtn = e.target.closest('button');
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') next();
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev();
+    else if (e.key === ' ' && !onBtn) { e.preventDefault(); next(); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+  });
+
+  let touchX = null;
+  document.addEventListener('touchstart', e => touchX = e.touches[0].clientX, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (touchX == null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 60) dx < 0 ? next() : prev();
+    touchX = null;
+  });
+
+  /* reveal helpers */
+  $('revealBtn').onclick = function () {
+    $('revealBox').classList.add('open');
+    this.disabled = true; this.classList.add('opacity-70');
+    this.textContent = 'Matek, nem mikrofon';
+  };
+  $('targetBtn').onclick = function () {
+    $('targetReveal').classList.add('open');
+    this.disabled = true; this.classList.add('opacity-70');
+  };
+
+  /* tabs */
+  document.querySelectorAll('#uniTabs .tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#uniTabs .tab-btn').forEach(b => b.setAttribute('aria-selected', b === btn));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.dataset.panel !== btn.dataset.tab));
+    };
+  });
+
+  document.querySelectorAll('.story').forEach(c => c.onclick = () => c.classList.toggle('flipped'));
+
+  /* flips */
+  const flips = document.querySelectorAll('.flip');
+  flips.forEach(c => c.onclick = () => c.classList.toggle('flipped'));
+  $('flipAll').onclick = () => {
+    const all = [...flips].every(c => c.classList.contains('flipped'));
+    flips.forEach((c, k) => setTimeout(() => c.classList.toggle('flipped', !all), k * 120));
+  };
+
+  /* ATM feladat */
+  (()=>{
+  const MO=['J','F','M','Á','M','J','J','A','Sz','O','N','D'],WK=['H','K','Sze','Cs','P','Szo','V'],HR=['0','3','6','9','12','15','18','21'];
+  const ATMS=[
+    {id:'balaton',name:'Balatoni strand / Fesztivál',
+     mo:[5,4,6,8,35,90,100,95,25,6,4,5],wk:[18,15,20,28,80,100,88],hr:[8,2,0,5,18,70,100,92],f:24,
+     story:'Lángos, sör, belépő: ahol nincs terminál. Télen szinte üres, nyáron péntek délutánonként maxra kell tölteni.',
+     plan:'Nyáron péntek délután, télen takarékon.',
+     why:'Októbertől áprilisig alig van kivét, nyáron péntektől vasárnap estig tele.',
+     miss:{campus:'A campus nyáron üres. Ez a gép nyáron a legforgalmasabb.',plaza:'A pláza decemberben pörög, és éjjel zárva van. Itt a nyár és az este a csúcs.',airport:'24% külföldi kártya kevés egy reptérhez, és télen szinte nincs kivét.',market:'A piac reggel él. Itt délutántól éjfélig vesznek fel.',office:'Az irodanegyed hétvégén halott. Itt péntek–vasárnap a csúcs.'}},
+    {id:'campus',name:'Egyetemi campus / Koli',
+     mo:[82,78,85,90,80,40,10,10,88,95,90,84],wk:[35,40,48,100,92,30,22],hr:[15,4,6,20,40,75,100,90],f:18,
+     story:'Szeptembertől májusig pörög, főleg csütörtök este. Nyáron kiürül a campus, a bank ilyenkor átteszi a készpénzt a Balatonra.',
+     plan:'Szorgalmi időszakban csütörtökönként.',
+     why:'Július–augusztusban elhal, csütörtök este ugrik, délutántól éjjel vesznek fel.',
+     miss:{balaton:'A strand nyáron telik meg. Ez a gép nyáron kiürül.',plaza:'A pláza szombaton és decemberben csúcsos. Itt csütörtök este a nagy nap.',airport:'18% külföldi, és július–augusztus szinte nulla: ez nem reptér.',market:'A piac reggel és egész évben megy. Itt nyáron leáll, és este pörög.',office:'Az iroda nyáron is jár hétköznap. Ez a gép a szünetben kiürül.'}},
+    {id:'plaza',name:'Bevásárlóközpont (Pláza)',
+     mo:[35,58,60,62,61,58,56,57,60,65,96,100],wk:[38,42,45,50,72,100,55],hr:[0,0,0,30,85,100,75,4],f:8,
+     story:'Hétvégén vásárol a fél város, decemberben megduplázódik a forgalom. Éjszaka zárva.',
+     plan:'Szombat reggel nyitás előtt, decemberben dupla adag.',
+     why:'Év közben egyenletes, november–decemberben ugrik, 10 és 20 óra között, szombaton a legtöbb.',
+     miss:{balaton:'A strand télen üres, és éjjel is pörög. Itt december a csúcs, éjjel nulla.',campus:'A campus nyáron leáll. Itt nyáron is van forgalom, szombaton a csúcs.',airport:'8% külföldi kártya, és éjjel senki nem vesz fel: nem reptér.',market:'A piac reggel nyit. Itt délelőttől estig vásárolnak, szombaton.',office:'Az iroda hétvégén üres. Itt a szombat a legnagyobb nap.'}}
+  ];
+  const LOCS=[{id:'balaton',name:'Balatoni strand / Fesztivál'},{id:'campus',name:'Egyetemi campus / Koli'},{id:'plaza',name:'Bevásárlóközpont (Pláza)'},{id:'airport',name:'Nemzetközi repülőtér'},{id:'market',name:'Piaccsarnok'},{id:'office',name:'Irodaház-negyed'}];
+  const tabs=$('atmTabs'),guess={};let curA=0;
+  const bars=(arr,lab,col)=>'<div class="flex items-end gap-1.5 h-[clamp(12rem,38vh,28rem)]">'+arr.map((v,i)=>'<div class="gbar flex-1 rounded-t '+col+'" style="height:'+Math.max(v,2)+'%;animation-delay:'+(i*.03)+'s"></div>').join('')+'</div><div class="flex gap-1.5 text-xs text-slate-400 mt-2">'+lab.map(l=>'<div class="flex-1 text-center leading-none">'+l+'</div>').join('')+'</div>';
+  const head=t=>'<p class="text-xs uppercase tracking-widest text-slate-400 mb-3 shrink-0">'+t+'</p>';
+  function score(){return ATMS.filter(a=>guess[a.id]===a.id).length}
+  function show(i){
+    curA=i;const a=ATMS[i],g=guess[a.id];
+    [...tabs.children].forEach((b,k)=>b.classList.toggle('ring-2',k===i));
+    $('atmCharts').innerHTML='<div class="grid grid-cols-4 gap-5 h-full min-h-0"><div class="flex flex-col min-h-0">'+head('Év hónapjai')+bars(a.mo,MO,'bg-gradient-to-t from-teal-600 to-teal-300')+'</div><div class="flex flex-col min-h-0">'+head('Heti kivét')+bars(a.wk,WK,'bg-gradient-to-t from-blue-600 to-blue-300')+'</div><div class="flex flex-col min-h-0">'+head('Napszak · óra')+bars(a.hr,HR,'bg-gradient-to-t from-purple-600 to-pink-300')+'</div><div class="flex flex-col justify-center items-center rounded-2xl bg-slate-900/50 border border-slate-700/60 px-3"><p class="text-xs uppercase tracking-widest text-slate-400 text-center">Külföldi kártya</p><p class="font-display text-6xl md:text-7xl font-bold text-yellow-300 mt-2">'+a.f+'%</p></div></div>';
+    $('atmLoc').innerHTML=LOCS.map(l=>{let cls='atm-card glass rounded-2xl px-4 text-left text-base h-full flex items-center';if(g!=null){if(l.id===a.id)cls+=' right';else if(l.id===g)cls+=' wrong'}return '<button data-id="'+l.id+'" '+(g!=null?'disabled':'')+' class="'+cls+'"><b class="text-white leading-tight">'+l.name+'</b></button>'}).join('');
+    const box=$('atmResult');
+    if(g==null){box.className='hidden';box.innerHTML=''}
+    else{
+      const ok=g===a.id;
+      box.className='rounded-2xl px-5 py-3 text-sm border grid md:grid-cols-3 gap-3 '+(ok?'bg-teal-500/15 border-teal-400/40':'bg-pink-500/15 border-pink-400/40');
+      box.innerHTML='<b class="text-white">'+(ok?'Stimmel: ':'Inkább ez: ')+a.name+'</b>'+(ok?'':'<p class="text-slate-300">'+a.miss[g]+'</p>')+'<p class="text-slate-200"><b class="text-teal-200">Sztori.</b> '+a.story+'</p><p class="text-slate-200"><b class="text-yellow-200">Töltés: '+a.plan+'</b></p><p class="text-slate-400">'+a.why+'</p>';
+    }
+    if(g==null)$('atmLoc').querySelectorAll('button').forEach(b=>b.onclick=()=>{guess[a.id]=b.dataset.id;$('atmScore').textContent=score();show(i)});
+  }
+  ATMS.forEach((a,i)=>{const b=document.createElement('button');b.className='px-6 py-2.5 rounded-xl glass text-base font-semibold hover:bg-slate-800';b.textContent='ATM 0'+(i+1);b.onclick=()=>show(i);tabs.appendChild(b)});
+  if(tabs)show(0);
+  })();
+
+  /* xray */
+  $('xrayBtn').onclick = function () {
+    this.disabled = true; this.classList.add('opacity-70');
+    $('dwellRing').style.strokeDashoffset = 251 - 251 * 0.6;
+    const t0 = performance.now();
+    (function tick(t) {
+      const p = Math.min(1, (t - t0) / 1600);
+      $('dwellNum').textContent = (1.8 * p).toFixed(1).replace('.', ',');
+      $('interCount').textContent = Math.round(27 * p);
+      if (p < 1) requestAnimationFrame(tick);
+      else $('interCount').textContent = '20–30';
+    })(t0);
+    document.querySelectorAll('.bar-fill').forEach(b => b.style.width = b.dataset.w);
+    setTimeout(() => document.querySelectorAll('.xray-out').forEach(o => o.classList.remove('opacity-0')), 1700);
+  };
+
+  /* ügyfélkép kapcsoló */
+  document.querySelectorAll('.flow-btn').forEach(b=>b.onclick=()=>{$('cvStage').dataset.s=b.dataset.flow;document.querySelectorAll('.flow-btn').forEach(x=>x.classList.toggle('on',x===b))});
+
+  /* branch map */
+  const CATS=[
+    {n:'Pénz',c:'#60a5fa',i:'landmark',l:['Biztosítás','Bank','Controlling','Befektetés']},
+    {n:'Marketing & márka',c:'#f472b6',i:'megaphone',l:['Márkaépítés','Értékesítés','Piackutatás']},
+    {n:'Adat & tech',c:'#2dd4bf',i:'database',l:['Projektvezetés','Adatelemzés','Tech / termék']},
+    {n:'Stratégia',c:'#c084fc',i:'compass',l:['Consulting','Startup','Vállalkozás']},
+    {n:'Működés & emberek',c:'#fbbf24',i:'users',l:['Supply chain','HR / People Ops','Fenntarthatóság']},
+    {n:'Világ & közszféra',c:'#4ade80',i:'globe',l:['Külkereskedelem','Közszféra','EU / diplomácia']}];
+    function fitSlide(sl){
+    if(!sl||!('zoom' in document.body.style))return;
+    const w=sl.firstElementChild;if(!w)return;w.style.zoom='';
+    if(sl.querySelector('#branchMap'))return;
+    let z=1;for(let k=0;k<3;k++){const ch=sl.clientHeight,sh=sl.scrollHeight;if(sh<=ch+24)break;z=Math.max(.7,z*ch/sh*.985);w.style.zoom=z}
+  }
+  function fitBranches(){const m=$('branchMap');if(!m.clientWidth)return;if(!m.querySelector('.bn'))return drawBranches();const sc=Math.min(m.clientWidth/1000,innerHeight*.56/540);$('branchStage').style.left=(m.clientWidth-1000*sc)/2+'px';$('branchStage').style.transform='scale('+sc+')';m.style.height=540*sc+'px'}
+  function drawBranches(retry) {
+    const map=$('branchMap'),stage=$('branchStage'),svg=$('branchSvg'),NS='http://www.w3.org/2000/svg';
+    $('branchTags').innerHTML=CATS.map(k=>k.l.map(x=>'<span class="glass rounded-full px-3 py-1" style="border-color:'+k.c+'88">'+x+'</span>').join('')).join('');
+    const mw=map.clientWidth;
+    if(!mw){if(!retry)requestAnimationFrame(()=>drawBranches(1));return}
+    map.classList.remove('go');stage.querySelectorAll('.bn').forEach(n=>n.remove());while(svg.firstChild)svg.removeChild(svg.firstChild);
+    const sc=Math.min(mw/1000,innerHeight*.56/540);stage.style.left=(mw-1000*sc)/2+'px';stage.style.transform='scale('+sc+')';map.style.height=540*sc+'px';
+    const w=1000,h=540;svg.setAttribute('viewBox','0 0 '+w+' '+h);
+    const cx=w/2,cy=h/2,rx2=w/2-72,ry2=h/2-22,rx1=rx2*.45,ry1=ry2*.5,rad=d=>d*Math.PI/180;
+    const pos=(a,rx,ry)=>({x:cx+Math.cos(a)*rx,y:cy+Math.sin(a)*ry});
+    function arrow(p,q,pn,qn,col,sw,d,bend){
+      const L=Math.hypot(q.x-p.x,q.y-p.y),u={x:(q.x-p.x)/L,y:(q.y-p.y)/L};
+      const ed=n=>Math.min(n.hw/Math.max(Math.abs(u.x),.001),n.hh/Math.max(Math.abs(u.y),.001))+6;
+      const a={x:p.x+u.x*ed(pn),y:p.y+u.y*ed(pn)},b={x:q.x-u.x*ed(qn),y:q.y-u.y*ed(qn)};
+      const m={x:(a.x+b.x)/2-u.y*bend,y:(a.y+b.y)/2+u.x*bend};
+      const pa=document.createElementNS(NS,'path');
+      pa.setAttribute('d','M'+a.x+' '+a.y+' Q'+m.x+' '+m.y+' '+b.x+' '+b.y);
+      pa.setAttribute('fill','none');pa.setAttribute('stroke',col);pa.setAttribute('stroke-width',sw);pa.setAttribute('stroke-linecap','round');pa.setAttribute('opacity','.85');
+      pa.setAttribute('class','barrow');pa.style.setProperty('--d',d+'s');svg.appendChild(pa);
+      const len=pa.getTotalLength()||400;pa.style.strokeDasharray=len;pa.style.strokeDashoffset=len;
+      const ang=Math.atan2(b.y-m.y,b.x-m.x)*180/Math.PI,hd=document.createElementNS(NS,'polygon');
+      hd.setAttribute('points','0,0 -10,-5 -10,5');hd.setAttribute('transform','translate('+b.x+','+b.y+') rotate('+ang+')');hd.setAttribute('fill',col);hd.setAttribute('class','bhead');hd.style.setProperty('--d',(d+.65)+'s');svg.appendChild(hd);
+    }
+    function node(p,html,cls,st,d){const e=document.createElement('div');e.className='bn '+cls;e.style.left=p.x+'px';e.style.top=p.y+'px';e.style.cssText+=st;e.style.setProperty('--d',d+'s');e.innerHTML=html;stage.appendChild(e)}
+    const C={x:cx,y:cy},cn={hw:75,hh:24};let li=0;
+    CATS.forEach((k,ki)=>{
+      const ha=rad(-60+60*ki),hp=pos(ha,rx1,ry1),hn={hw:k.n.length*3.3+26,hh:19},d0=ki*.07;
+      arrow(C,hp,cn,hn,k.c,2.6,d0,(ki%2?1:-1)*18);
+      node(hp,'<i data-lucide="'+k.i+'" class="w-4 h-4"></i>'+k.n,'bnh','border-color:'+k.c+';background:'+k.c+'33',d0+.5);
+      const n=k.l.length;
+      k.l.forEach((nm,j)=>{
+        const lp=pos(ha+rad((j-(n-1)/2)*18),rx2,ry2),ln={hw:18+nm.length*3.3,hh:14},d1=.35+li*.045;li++;
+        arrow(hp,lp,hn,ln,k.c,1.6,d1,(j%2?1:-1)*8);
+        node(lp,'<span class="inline-block w-2 h-2 rounded-full mr-2" style="background:'+k.c+'"></span>'+nm,'bnl','border-color:'+k.c+'66',d1+.6);
+      });
+    });
+    if(window.lucide)lucide.createIcons();
+    void map.offsetWidth;map.classList.add('go');
+  }
+  window.addEventListener('resize', () => {
+    fitSlide(slides[cur]);
+    if (slides[cur]?.querySelector('#branchMap')) fitBranches();
+  });
+
+  /* extra: részecske-háttér, spotlight, számlálók */
+  const cv=$('fx'),cx=cv.getContext('2d');let W,H,PT=[];
+  const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;PT=Array.from({length:Math.min(60,W/22|0)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3}))};rs();addEventListener('resize',rs);
+  (function d(){cx.clearRect(0,0,W,H);PT.forEach((p,i)=>{p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;cx.fillStyle='rgba(148,163,184,.5)';cx.fillRect(p.x,p.y,2,2);for(let j=i+1;j<PT.length;j++){const q=PT[j],e=Math.hypot(p.x-q.x,p.y-q.y);if(e<130){cx.strokeStyle='rgba(168,85,247,'+.2*(1-e/130)+')';cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y);cx.stroke()}}});requestAnimationFrame(d)})();
+  document.addEventListener('mousemove',e=>{const t=e.target.closest('.glass,.tcard');if(t){const r=t.getBoundingClientRect();t.style.setProperty('--mx',e.clientX-r.left+'px');t.style.setProperty('--my',e.clientY-r.top+'px')}});
+  const mo=new MutationObserver(ms=>ms.forEach(m=>{const sl=m.target;if(!sl.classList.contains('active'))return;
+    sl.querySelectorAll('[data-count]').forEach(el=>{const t=+el.dataset.count,t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/1400);el.textContent=Math.round(t*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)});
+    sl.querySelectorAll('.sbar').forEach(b=>{b.style.width='0';setTimeout(()=>b.style.width=b.dataset.w,250)});}));
+  slides.forEach(sl=>mo.observe(sl,{attributes:true,attributeFilter:['class']}));
+
+  const start = parseInt(location.hash.slice(1), 10);
+  go(Number.isFinite(start) ? start - 1 : 0);
+})();
+</script>
+</body>
+</html>
